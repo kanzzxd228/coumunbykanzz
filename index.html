@@ -102,7 +102,7 @@ article>div{min-width:0}article img.pic{width:100%;border-radius:14px;border:1px
 <div class="tile"><img id="rava" alt=""><video id="remote" autoplay playsinline></video><small id="rname"></small></div>
 <div class="tile"><img id="lava" alt=""><video id="local" autoplay playsinline muted></video><small>Kamu</small></div></div>
 <button id="sound" hidden>Aktifkan suara</button>
-<div class="row"><button id="answer">Angkat</button><button id="mic">Mute mic</button><button id="camoff">Matikan kamera</button><button id="hang">Tutup</button></div></div>
+<div class="row"><button id="answer">Angkat</button><button id="mic">Mute mic</button><button id="camoff">Matikan kamera</button><button id="flip">Putar kamera</button><button id="hang">Tutup</button></div></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -289,8 +289,9 @@ $("back").onclick=()=>show("friends");
 // ---------- Telpon (WebRTC) ----------
 let pc,stream,callRef,stops=[],incoming;
 async function setup(video,mine,theirs){
- stream=await navigator.mediaDevices.getUserMedia({audio:true,video});
- $("local").srcObject=stream;
+ stream=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:"user"}:false});
+ facing="user";$("flip").disabled=!video;
+ $("local").srcObject=stream;$("local").play().catch(()=>{});
  $("mic").disabled=false;$("camoff").disabled=!video;
  pc=new RTCPeerConnection({iceServers:[{urls:["stun:stun.relay.metered.ca:80","stun:stun.l.google.com:19302"]},{urls:["turn:global.relay.metered.ca:80","turn:global.relay.metered.ca:80?transport=tcp","turn:global.relay.metered.ca:443","turns:global.relay.metered.ca:443?transport=tcp"],username:"dc796d00e0ebd711e9f12c7b",credential:"QMCtP9t4flgHOQ3v"}]});
  stream.getTracks().forEach(t=>pc.addTrack(t,stream));
@@ -305,8 +306,23 @@ $("sound").onclick=playRemote;
 function tiles(uid,video){$("rava").src=ava(uid);$("lava").src=ava(me.uid);$("rname").textContent=nm(uid);$("call").classList.toggle("voice",!video)}
 function toggle(id,kind,on,off){$(id).onclick=()=>{const t=stream?.getTracks().find(t=>t.kind===kind);if(!t)return;t.enabled=!t.enabled;$(id).textContent=t.enabled?on:off;$(id).classList.toggle("off",!t.enabled)}}
 toggle("mic","audio","Mute mic","Mic mati");toggle("camoff","video","Matikan kamera","Kamera mati");
+let facing="user";
+$("flip").onclick=async()=>{
+ const old=stream?.getVideoTracks()[0],sender=pc?.getSenders().find(s=>s.track?.kind==="video");if(!old||!sender)return;
+ const get=m=>navigator.mediaDevices.getUserMedia({video:{facingMode:m}}).then(x=>x.getVideoTracks()[0]);
+ $("flip").disabled=true;const call=pc;
+ try{
+  old.stop();let next=facing==="user"?"environment":"user",track;
+  try{track=await get(next)}catch(e){next=facing;track=await get(next);alert("Kamera lain tidak bisa dibuka")}
+  if(pc!==call){track.stop();return}
+  facing=next;track.enabled=old.enabled;await sender.replaceTrack(track);
+  stream.removeTrack(old);stream.addTrack(track);$("local").srcObject=stream;
+ }catch(e){fail(e)}
+ $("flip").disabled=false;
+};
 const panel=(text,canAnswer)=>{$("call").hidden=false;$("cstat").textContent=text;$("answer").hidden=!canAnswer;$("sound").hidden=true;
- for(const [id,t] of [["mic","Mute mic"],["camoff","Matikan kamera"]]){$(id).textContent=t;$(id).classList.remove("off");$(id).disabled=true}};
+ for(const [id,t] of [["mic","Mute mic"],["camoff","Matikan kamera"]]){$(id).textContent=t;$(id).classList.remove("off");$(id).disabled=true}
+ $("flip").disabled=true};
 async function startCall(video){
  if(callRef)return;
  try{
