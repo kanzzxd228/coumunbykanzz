@@ -292,7 +292,7 @@ async function setup(video,mine,theirs){
  stream=await navigator.mediaDevices.getUserMedia({audio:true,video});
  $("local").srcObject=stream;
  $("mic").disabled=false;$("camoff").disabled=!video;
- pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+ pc=new RTCPeerConnection({iceServers:[{urls:["stun:stun.relay.metered.ca:80","stun:stun.l.google.com:19302"]},{urls:["turn:global.relay.metered.ca:80","turn:global.relay.metered.ca:80?transport=tcp","turn:global.relay.metered.ca:443","turns:global.relay.metered.ca:443?transport=tcp"],username:"dc796d00e0ebd711e9f12c7b",credential:"QMCtP9t4flgHOQ3v"}]});
  stream.getTracks().forEach(t=>pc.addTrack(t,stream));
  pc.ontrack=e=>{$("remote").srcObject=e.streams[0];playRemote()};
  const p=pc;pc.onconnectionstatechange=()=>{$("cstat").textContent={connecting:"Menyambungkan…",connected:"Tersambung",disconnected:"Koneksi terputus",failed:"Gagal tersambung. Coba pakai WiFi yang sama."}[p.connectionState]||""};
