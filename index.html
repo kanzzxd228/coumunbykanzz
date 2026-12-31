@@ -69,6 +69,8 @@ article>div{min-width:0}article img.pic{width:100%;border-radius:14px;border:1px
 #vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}#vgrid>*{aspect-ratio:1;width:100%;object-fit:cover;background:#1a1a1a;overflow:hidden;margin:0;font-size:12px}
 #crop{text-align:center;z-index:8}#crop canvas{width:100%;max-width:420px;touch-action:none;cursor:move;border:1px solid #fff}
 [data-a],[data-n]{cursor:pointer}
+.ver::after{content:"✓";display:inline-block;margin-left:4px;width:15px;height:15px;border-radius:50%;background:#1d9bf0;color:#fff;font:800 10px/15px sans-serif;text-align:center}
+#call .tile{cursor:pointer}#call .tiles.focus .tile{flex:0 0 30%;order:2;max-height:14vh}#call .tiles.focus .tile.big{flex:0 0 100%;order:1;max-height:64vh;height:64vh;aspect-ratio:auto}#call{overflow:auto}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -83,13 +85,13 @@ article>div{min-width:0}article img.pic{width:100%;border-radius:14px;border:1px
  <div class="row"><label class="file">Galeri<input type="file" id="photo" accept="image/*"></label><label class="file">Kamera<input type="file" id="cam" accept="image/*" capture="environment"></label><small class="grow" id="picked"></small><button class="pri" id="send">Posting</button></div></div>
  <div id="feed"></div>
 </section>
-<section id="friends" hidden><input id="search" placeholder="Cari teman pakai nickname"><h3>Mengikuti & pengikut</h3><div id="flist"></div><h3>Semua anggota</h3><div id="ulist"></div></section>
+<section id="friends" hidden><input id="search" placeholder="Cari teman pakai nickname"><h3>Grup</h3><div class="row"><input id="gname" maxlength="30" placeholder="Nama grup baru"><button id="gmake">Buat</button></div><div id="glist"></div><h3>Mengikuti & pengikut</h3><div id="flist"></div><h3>Semua anggota</h3><div id="ulist"></div></section>
 <section id="me" hidden><div id="banner"></div><img id="mava" alt=""><h3 id="mname"></h3><p id="mstat"></p>
 <div class="row"><label class="file grow">Ganti foto<input type="file" id="upava" accept="image/*"></label><label class="file grow">Ganti banner<input type="file" id="upban" accept="image/*"></label></div>
 <div class="row"><input id="rename" maxlength="30" placeholder="Nickname baru"><button id="saven">Simpan</button></div><button id="out">Log out</button><div id="grid"></div></section>
 <section id="room" hidden><h3>Free Room</h3><div id="rmsgs" style="height:60vh;overflow:auto"></div><div class="row"><input id="rmsg" maxlength="500" placeholder="Ngobrol bareng semua"><button class="pri" id="rsend">Kirim</button></div></section>
 <section id="chat" hidden>
- <div class="row"><button id="back">Kembali</button><b class="grow" id="cname"></b><button id="voice">Telpon</button><button id="video">Video</button></div>
+ <div class="row"><button id="back">Kembali</button><b class="grow" id="cname"></b><button id="voice">Telpon</button><button id="video">Video</button><button id="gset" hidden>Anggota</button></div><div id="gpanel" hidden></div>
  <div id="msgs"></div>
  <div class="row"><input id="msg" placeholder="Tulis pesan" maxlength="1000"><button class="pri" id="msend">Kirim</button></div>
 </section>
@@ -98,16 +100,14 @@ article>div{min-width:0}article img.pic{width:100%;border-radius:14px;border:1px
 </div>
 <div id="view" hidden><div><div class="row"><button id="vclose">Kembali</button></div><div id="vban"></div><img class="big" id="vava" alt=""><h3 id="vname"></h3><div class="row" id="vact" style="justify-content:center"></div><div id="vgrid"></div></div></div>
 <div id="crop" hidden><p>Geser foto, atur zoom</p><canvas id="ccv"></canvas><input type="range" id="zoom" min="1" max="4" step="0.01"><div class="row" style="justify-content:center"><button id="ccancel">Batal</button><button class="pri" id="cok">Pakai</button></div></div>
-<div id="call" hidden><div id="cstat"></div><div class="tiles">
-<div class="tile"><img id="rava" alt=""><video id="remote" autoplay playsinline></video><small id="rname"></small></div>
-<div class="tile"><img id="lava" alt=""><video id="local" autoplay playsinline muted></video><small>Kamu</small></div></div>
+<div id="call" hidden><div id="cstat"></div><div class="tiles" id="tiles"></div>
 <button id="sound" hidden>Aktifkan suara</button>
 <div class="row"><button id="answer">Angkat</button><button id="mic">Mute mic</button><button id="camoff">Matikan kamera</button><button id="flip">Putar kamera</button><button id="hang">Tutup</button></div></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,onSnapshot,query,where,orderBy,limit,serverTimestamp,arrayUnion,arrayRemove,getDoc,limitToLast} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,onSnapshot,query,where,orderBy,limit,serverTimestamp,arrayUnion,arrayRemove,getDoc,limitToLast,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // Config Firebase coumunkanzz
 const app=initializeApp({apiKey:"AIzaSyC0_tBHsl7ouGDtUkjH_gdVdKK0w3CXSdU",authDomain:"coumunkanzz.firebaseapp.com",projectId:"coumunkanzz",appId:"1:129473990727:web:09dbefe51660e6d54e2162"});
@@ -115,7 +115,7 @@ const auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 const fail=e=>alert("Gagal: "+e.message);
-let me,users={},fr={},chatWith,subs=[],chatSub;
+let verified=new Set(),boss=false,me,users={},fr={},chatWith,subs=[],chatSub;
 
 $("gbtn").onclick=()=>signInWithPopup(auth,Object.assign(new GoogleAuthProvider(),{customParameters:{prompt:"select_account"}})).catch(fail);
 let signup=false,newName="";
@@ -136,13 +136,14 @@ const pid=u=>[me.uid,u].sort().join("_");
 const ava=uid=>users[uid]?.photo||"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#333"/><text x="20" y="27" font-size="20" fill="#fff" text-anchor="middle">${(users[uid]?.name||"?")[0].replace(/[<&]/,"?")}</text></svg>`);
 const nm=uid=>users[uid]?.name||"Anggota";
 const pic=uid=>{const i=el("img",{className:"av",src:ava(uid),alt:"",referrerPolicy:"no-referrer"});i.dataset.a=uid;return i};
-const tag=uid=>{const b=el("b",{className:"grow",textContent:nm(uid)});b.dataset.n=uid;return b};
+const tag=uid=>{const b=el("b",{className:"grow",textContent:nm(uid)});b.dataset.n=uid;b.classList.toggle("ver",verified.has(uid));return b};
 const head=(uid,...extra)=>el("div",{className:"row"},pic(uid),tag(uid),...extra);
 const icon=d=>{const t=el("span");t.innerHTML=`<svg viewBox="0 0 24 24"><path d="${d}"/></svg> `;return t};
 function refresh(){
  document.querySelectorAll("[data-a]").forEach(i=>i.src=ava(i.dataset.a));
- document.querySelectorAll("[data-n]").forEach(b=>b.textContent=nm(b.dataset.n));
+ document.querySelectorAll("[data-n]").forEach(b=>{b.textContent=nm(b.dataset.n);b.classList.toggle("ver",verified.has(b.dataset.n))});
  $("cava").src=$("mava").src=ava(me.uid);$("cnick").textContent=$("mname").textContent=nm(me.uid);
+ for(const i of ["cnick","mname"])$(i).classList.toggle("ver",verified.has(me.uid));
  $("banner").style.backgroundImage=users[me.uid]?.banner?`url("${encodeURI(users[me.uid].banner)}")`:"";
 }
 
@@ -159,7 +160,9 @@ onAuthStateChanged(auth,async u=>{
  $("app").hidden=false;startRoom();
  onSnapshot(collection(db,"users"),s=>{s.forEach(d=>users[d.id]=d.data());drawFriends();refresh();if(!subs.length)startFeed()},fail);
  onSnapshot(query(collection(db,"friendships"),where("users","array-contains",u.uid)),s=>{fr={};s.forEach(d=>fr[d.id]=d.data());drawFriends()},fail);
- listenCalls();
+ listenCalls();listenGroups();
+ onSnapshot(collection(db,"verified"),s=>{verified=new Set(s.docs.map(d=>d.id));refresh();drawView()},fail);
+ setDoc(doc(db,"verified",u.uid),{}).then(()=>{boss=true;drawView()}).catch(()=>{});
 });
 
 // ---------- Feed ----------
@@ -246,9 +249,10 @@ function follow(uid){
 }
 function drawView(){
  if(!viewing)return;const u=users[viewing]||{};
- $("vava").src=ava(viewing);$("vname").textContent=nm(viewing);
+ $("vava").src=ava(viewing);$("vname").textContent=nm(viewing);$("vname").classList.toggle("ver",verified.has(viewing));
  $("vban").style.backgroundImage=u.banner?`url("${encodeURI(u.banner)}")`:"";
- $("vact").replaceChildren(...(viewing===me.uid?[]:[follow(viewing)]));
+ const u2=viewing,mark=doc(db,"verified",u2);
+ $("vact").replaceChildren(...(u2===me.uid?[]:[follow(u2)]),...(boss&&u2!==me.uid?[el("button",{textContent:verified.has(u2)?"Cabut centang":"Beri centang biru",onclick:()=>(verified.has(u2)?deleteDoc(mark):setDoc(mark,{})).catch(fail)})]:[]));
 }
 function openProfile(uid){
  viewing=uid;viewSub?.();$("vgrid").replaceChildren();drawView();$("view").hidden=false;
@@ -275,84 +279,132 @@ function drawFriends(){
  $("ulist").replaceChildren(...others);
 }
 
-// ---------- Chat ----------
-function openChat(uid){
- chatWith=uid;chatSub?.();$("msgs").replaceChildren();$("cname").textContent=users[uid].name;show("chat");
- chatSub=onSnapshot(query(collection(db,"friendships",pid(uid),"msgs"),orderBy("t")),s=>{
-  $("msgs").replaceChildren(...s.docs.map(d=>el("div",{className:"b"+(d.data().uid===me.uid?" me":""),textContent:d.data().text})));
+// ---------- Chat & Grup ----------
+let chat,groups={};
+function openRoom(c){
+ chat=c;chatSub?.();$("msgs").replaceChildren();$("gpanel").hidden=true;$("gset").hidden=!c.gid;show("chat");drawChat();
+ chatSub=onSnapshot(query(collection(db,...c.path,"msgs"),orderBy("t")),s=>{
+  $("msgs").replaceChildren(...s.docs.map(d=>{const m=d.data(),mine=m.uid===me.uid;return el("div",{className:"b"+(mine?" me":"")},...(c.gid&&!mine?[tag(m.uid),el("br")]:[]),m.text)}));
   $("msgs").scrollTop=1e9},fail);
 }
-const sendMsg=()=>{const text=$("msg").value.trim();if(!text)return;$("msg").value="";addDoc(collection(db,"friendships",pid(chatWith),"msgs"),{uid:me.uid,text,t:serverTimestamp()}).catch(fail)};
+const openChat=uid=>openRoom({uid,path:["friendships",pid(uid)]});
+function drawChat(){
+ if(!chat)return;if(!chat.gid){$("cname").textContent=nm(chat.uid);return}
+ const g=groups[chat.gid];if(!g){chatSub?.();chat=null;show("friends");return}
+ $("cname").textContent=g.name;
+ const boss=g.admin===me.uid,ref=doc(db,"groups",chat.gid),btn=(textContent,onclick)=>el("button",{textContent,onclick});
+ const set=members=>updateDoc(ref,{members}).catch(fail);
+ const rows=g.members.map(u=>head(u,el("small",{textContent:u===g.admin?"Admin":""}),...(boss&&u!==me.uid?[btn("Keluarkan",()=>set(arrayRemove(u)))]:[])));
+ if(boss){for(const u in users)if(fr[pid(u)]?.status==="ok"&&!g.members.includes(u))rows.push(head(u,btn("Tambah",()=>set(arrayUnion(u)))))}
+ else rows.push(btn("Keluar grup",()=>set(arrayRemove(me.uid))));
+ $("gpanel").replaceChildren(...rows);
+}
+function listenGroups(){
+ onSnapshot(query(collection(db,"groups"),where("members","array-contains",me.uid)),s=>{
+  groups={};s.forEach(d=>groups[d.id]=d.data());
+  $("glist").replaceChildren(...s.docs.map(d=>el("div",{className:"row"},el("b",{className:"grow",textContent:d.data().name}),el("button",{textContent:"Buka",onclick:()=>openRoom({gid:d.id,path:["groups",d.id]})}))));
+  drawChat()},fail);
+}
+$("gmake").onclick=()=>{const name=$("gname").value.trim();if(!name)return;$("gname").value="";addDoc(collection(db,"groups"),{name,admin:me.uid,members:[me.uid]}).catch(fail)};
+$("gset").onclick=()=>$("gpanel").hidden=!$("gpanel").hidden;
+const sendMsg=()=>{const text=$("msg").value.trim();if(!text||!chat)return;$("msg").value="";addDoc(collection(db,...chat.path,"msgs"),{uid:me.uid,text,t:serverTimestamp()}).catch(fail)};
 $("msend").onclick=sendMsg;$("msg").onkeydown=e=>{if(e.key==="Enter")sendMsg()};
 $("back").onclick=()=>show("friends");
 
-// ---------- Telpon (WebRTC) ----------
-let pc,stream,callRef,stops=[],incoming;
-async function setup(video,mine,theirs){
- stream=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:"user"}:false});
- facing="user";$("flip").disabled=!video;
- $("local").srcObject=stream;$("local").play().catch(()=>{});
- $("mic").disabled=false;$("camoff").disabled=!video;
- pc=new RTCPeerConnection({iceServers:[{urls:["stun:stun.relay.metered.ca:80","stun:stun.l.google.com:19302"]},{urls:["turn:global.relay.metered.ca:80","turn:global.relay.metered.ca:80?transport=tcp","turn:global.relay.metered.ca:443","turns:global.relay.metered.ca:443?transport=tcp"],username:"dc796d00e0ebd711e9f12c7b",credential:"QMCtP9t4flgHOQ3v"}]});
- stream.getTracks().forEach(t=>pc.addTrack(t,stream));
- pc.ontrack=e=>{$("remote").srcObject=e.streams[0];playRemote()};
- const p=pc;pc.onconnectionstatechange=()=>{$("cstat").textContent={connecting:"Menyambungkan…",connected:"Tersambung",disconnected:"Koneksi terputus",failed:"Gagal tersambung. Coba pakai WiFi yang sama."}[p.connectionState]||""};
- const ref=callRef;
- pc.onicecandidate=e=>{if(e.candidate)addDoc(collection(ref,mine),e.candidate.toJSON())};
- return()=>stops.push(onSnapshot(collection(ref,theirs),s=>s.docChanges().forEach(c=>{if(c.type==="added")pc.addIceCandidate(c.doc.data()).catch(()=>{})})));
+// ---------- Telpon (maks 5 orang) ----------
+let call,stream,facing="user",peers={},stops=[],ringing={},seen=new Set(),busy=false;
+const ICE={iceServers:[{urls:["stun:stun.relay.metered.ca:80","stun:stun.l.google.com:19302"]},{urls:["turn:global.relay.metered.ca:80","turn:global.relay.metered.ca:80?transport=tcp","turn:global.relay.metered.ca:443","turns:global.relay.metered.ca:443?transport=tcp"],username:"dc796d00e0ebd711e9f12c7b",credential:"QMCtP9t4flgHOQ3v"}]};
+function tile(uid){
+ const v=el("video",{autoplay:true,playsInline:true,muted:uid===me.uid});
+ const box=el("div",{className:"tile"},el("img",{src:ava(uid),alt:""}),v,el("small",{textContent:uid===me.uid?"Kamu":nm(uid)}));
+ box.onclick=()=>{const on=!box.classList.contains("big");[...$("tiles").children].forEach(t=>t.classList.remove("big"));box.classList.toggle("big",on);$("tiles").classList.toggle("focus",on)};
+ $("tiles").append(box);return{box,v};
 }
-const playRemote=()=>$("remote").play().then(()=>$("sound").hidden=true).catch(e=>{if(e.name==="NotAllowedError")$("sound").hidden=false});
-$("sound").onclick=playRemote;
-function tiles(uid,video){$("rava").src=ava(uid);$("lava").src=ava(me.uid);$("rname").textContent=nm(uid);$("call").classList.toggle("voice",!video)}
+const playAll=()=>document.querySelectorAll("#tiles video").forEach(v=>v.play().then(()=>$("sound").hidden=true).catch(e=>{if(e.name==="NotAllowedError")$("sound").hidden=false}));
+$("sound").onclick=playAll;
+function panel(text,canAnswer){
+ $("call").hidden=false;$("cstat").textContent=text;$("answer").hidden=!canAnswer;$("sound").hidden=true;
+ for(const [id,t] of [["mic","Mute mic"],["camoff","Matikan kamera"]]){$(id).textContent=t;$(id).classList.remove("off");$(id).disabled=true}
+ $("flip").disabled=true;
+}
+function drop(u){const p=peers[u];if(!p)return;p.pc.close();p.box.remove();delete peers[u];if(!$("tiles").querySelector(".big"))$("tiles").classList.remove("focus")}
+function peer(u,key){
+ const pc=new RTCPeerConnection(ICE),t=tile(u),p=peers[u]={pc,key,q:[],box:t.box};
+ stream.getTracks().forEach(x=>pc.addTrack(x,stream));
+ pc.ontrack=e=>{t.v.srcObject=e.streams[0];playAll()};
+ pc.onicecandidate=e=>{if(e.candidate)signal(p,{c:e.candidate.toJSON()})};
+ pc.onconnectionstatechange=()=>{if(pc.connectionState==="connected")$("cstat").textContent="Tersambung";if(pc.connectionState==="failed")$("cstat").textContent="Gagal tersambung ke "+nm(u)};
+ return p;
+}
+const signal=(p,data)=>call&&addDoc(collection(call.ref,"signals"),{from:me.uid,key:call.key,to:p.key,...data}).catch(fail);
+async function onSignal(d){
+ let p=peers[d.from];
+ if(d.d?.type==="offer"){drop(d.from);const old=p;p=peer(d.from,d.key);if(old?.key===d.key)p.q=old.q}
+ if(!p||p.key!==d.key)return;
+ if(d.c){if(p.pc.remoteDescription)await p.pc.addIceCandidate(d.c);else p.q.push(d.c);return}
+ await p.pc.setRemoteDescription(d.d);
+ for(const c of p.q.splice(0))await p.pc.addIceCandidate(c);
+ if(d.d.type==="offer"){await p.pc.setLocalDescription(await p.pc.createAnswer());signal(p,{d:p.pc.localDescription.toJSON()})}
+}
+async function join(ref,video){
+ if(call||busy)return;busy=true;
+ try{
+  seen.add(ref.id);$("hang").onclick=end;panel("Menyambungkan…");
+  stream=await navigator.mediaDevices.getUserMedia({audio:true,video:video?{facingMode:"user"}:false});
+  const key=me.uid+":"+Date.now();call={ref,key};facing="user";
+  $("tiles").replaceChildren();$("tiles").classList.remove("focus");$("call").classList.toggle("voice",!video);
+  tile(me.uid).v.srcObject=stream;$("mic").disabled=false;$("camoff").disabled=$("flip").disabled=!video;
+  await updateDoc(ref,{joined:arrayUnion(me.uid),["keys."+me.uid]:key});
+  let chain=Promise.resolve(),first=true,had=false;
+  stops.push(onSnapshot(query(collection(ref,"signals"),where("to","==",key)),s=>s.docChanges().forEach(c=>{if(c.type==="added")chain=chain.then(()=>onSignal(c.doc.data())).catch(console.error)}),fail));
+  stops.push(onSnapshot(ref,s=>{const d=s.data();if(!d||!call)return;
+   for(const u in peers)if(!d.joined.includes(u))drop(u);
+   if(d.joined.length>1)had=true;else if(had&&!d.gid)return end();
+   if(first&&d.joined.includes(me.uid)){first=false;
+    for(const u of d.joined.slice(0,d.joined.indexOf(me.uid))){const p=peer(u,d.keys[u]);
+     p.pc.createOffer().then(o=>p.pc.setLocalDescription(o)).then(()=>signal(p,{d:p.pc.localDescription.toJSON()})).catch(fail)}
+    if(d.joined.length<2)$("cstat").textContent="Memanggil…";}
+  },fail));
+ }catch(e){alert(e.code==="permission-denied"?"Telpon penuh (maks 5) atau sudah berakhir":"Gagal: "+e.message);end()}
+ busy=false;
+}
+async function startCall(video){
+ if(call||busy||!chat)return;
+ const gid=chat.gid||"",old=Object.values(ringing).find(c=>gid&&c.d.gid===gid);
+ if(old)return join(old.ref,old.d.video);
+ const members=gid?groups[gid].members:[me.uid,chat.uid].sort(),ref=doc(collection(db,"calls"));
+ try{await setDoc(ref,{members,ring:members,joined:[],keys:{},gid,video,t:serverTimestamp()});await join(ref,video)}catch(e){fail(e)}
+}
+function listenCalls(){
+ onSnapshot(query(collection(db,"calls"),where("ring","array-contains",me.uid)),s=>{
+  ringing={};s.forEach(d=>{const x=d.data({serverTimestamps:"estimate"});if(Date.now()-x.t.toMillis()<72e5&&x.joined.length)ringing[d.id]={ref:d.ref,d:x}});
+  if(call||busy)return;
+  const c=Object.values(ringing).find(c=>!seen.has(c.ref.id)&&Date.now()-c.d.t.toMillis()<6e4);
+  if(!c){if(!$("answer").hidden)$("call").hidden=true;return}
+  $("tiles").replaceChildren();tile(c.d.joined[0]);
+  panel((groups[c.d.gid]?.name||nm(c.d.joined[0]))+" menelpon",true);
+  $("answer").onclick=()=>join(c.ref,c.d.video);$("hang").onclick=()=>{seen.add(c.ref.id);$("call").hidden=true;$("hang").onclick=end};
+ },fail);
+}
+async function end(){
+ const c=call;call=null;stops.forEach(f=>f());stops=[];Object.keys(peers).forEach(drop);
+ stream?.getTracks().forEach(t=>t.stop());stream=null;$("tiles").replaceChildren();$("call").hidden=true;
+ if(c)try{await updateDoc(c.ref,{joined:arrayRemove(me.uid)});const d=(await getDoc(c.ref)).data();if(!d.joined.length)await updateDoc(c.ref,{ring:[]})}catch(e){console.error(e)}
+}
+addEventListener("pagehide",()=>{if(call)updateDoc(call.ref,{joined:arrayRemove(me.uid)})});
 function toggle(id,kind,on,off){$(id).onclick=()=>{const t=stream?.getTracks().find(t=>t.kind===kind);if(!t)return;t.enabled=!t.enabled;$(id).textContent=t.enabled?on:off;$(id).classList.toggle("off",!t.enabled)}}
 toggle("mic","audio","Mute mic","Mic mati");toggle("camoff","video","Matikan kamera","Kamera mati");
-let facing="user";
 $("flip").onclick=async()=>{
- const old=stream?.getVideoTracks()[0],sender=pc?.getSenders().find(s=>s.track?.kind==="video");if(!old||!sender)return;
+ const old=stream?.getVideoTracks()[0];if(!old)return;
  const get=m=>navigator.mediaDevices.getUserMedia({video:{facingMode:m}}).then(x=>x.getVideoTracks()[0]);
- $("flip").disabled=true;const call=pc;
- try{
-  old.stop();let next=facing==="user"?"environment":"user",track;
-  try{track=await get(next)}catch(e){next=facing;track=await get(next);alert("Kamera lain tidak bisa dibuka")}
-  if(pc!==call){track.stop();return}
-  facing=next;track.enabled=old.enabled;await sender.replaceTrack(track);
-  stream.removeTrack(old);stream.addTrack(track);$("local").srcObject=stream;
+ $("flip").disabled=true;old.stop();let next=facing==="user"?"environment":"user",track;
+ try{try{track=await get(next)}catch(e){next=facing;track=await get(next)}
+  if(!stream)return track.stop();
+  facing=next;track.enabled=old.enabled;stream.removeTrack(old);stream.addTrack(track);
+  for(const p of Object.values(peers))await p.pc.getSenders().find(s=>s.track?.kind==="video")?.replaceTrack(track);
+  $("tiles").querySelector("video").srcObject=stream;
  }catch(e){fail(e)}
  $("flip").disabled=false;
 };
-const panel=(text,canAnswer)=>{$("call").hidden=false;$("cstat").textContent=text;$("answer").hidden=!canAnswer;$("sound").hidden=true;
- for(const [id,t] of [["mic","Mute mic"],["camoff","Matikan kamera"]]){$(id).textContent=t;$(id).classList.remove("off");$(id).disabled=true}
- $("flip").disabled=true};
-async function startCall(video){
- if(callRef)return;
- try{
-  callRef=doc(collection(db,"calls"));tiles(chatWith,video);panel("Memanggil "+users[chatWith].name+"…");
-  const listen=await setup(video,"a","b");
-  const offer=await pc.createOffer();await pc.setLocalDescription(offer);
-  await setDoc(callRef,{from:me.uid,to:chatWith,pid:pid(chatWith),video,offer:{type:offer.type,sdp:offer.sdp},status:"ring",t:serverTimestamp()});
-  stops.push(onSnapshot(callRef,async s=>{const d=s.data();if(!d)return;
-   if(d.status==="end")return end(false);
-   if(d.answer&&!pc.currentRemoteDescription){await pc.setRemoteDescription(d.answer);listen()}}));
- }catch(e){fail(e);end(true)}
-}
-function listenCalls(){
- onSnapshot(query(collection(db,"calls"),where("to","==",me.uid),where("status","==","ring")),s=>{
-  const d=s.docs.find(d=>Date.now()-(d.data().t?.toMillis()||0)<60000);
-  if(d&&!callRef){callRef=d.ref;incoming=d.data();tiles(incoming.from,incoming.video);panel((users[incoming.from]?.name||"Teman")+" menelpon",true);
-   stops.push(onSnapshot(callRef,x=>{if(x.data()?.status==="end")end(false)}))}
- },fail);
-}
-$("answer").onclick=async()=>{try{
- $("answer").hidden=true;
- const listen=await setup(incoming.video,"b","a");
- await pc.setRemoteDescription(incoming.offer);
- const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
- await updateDoc(callRef,{answer:{type:answer.type,sdp:answer.sdp},status:"live"});listen();
-}catch(e){fail(e);end(true)}};
-function end(tell){
- if(tell&&callRef)updateDoc(callRef,{status:"end"}).catch(()=>{});
- stops.forEach(f=>f());stops=[];pc?.close();stream?.getTracks().forEach(t=>t.stop());
- pc=stream=callRef=incoming=null;$("remote").srcObject=$("local").srcObject=null;$("call").hidden=true;
-}
-$("voice").onclick=()=>startCall(false);$("video").onclick=()=>startCall(true);$("hang").onclick=()=>end(true);
+$("voice").onclick=()=>startCall(false);$("video").onclick=()=>startCall(true);$("hang").onclick=end;
 </script></body></html>
