@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>coumun</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--fg:#f5f5f5;--line:#262626;--ac:#a78bfa;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main,header,nav{max-width:520px;margin:auto}
+header{padding:12px;font-size:26px;font-weight:800;color:var(--ac)}
+main{padding:0 12px 90px}
+button,input,textarea,.file{font:inherit;color:inherit;border:1px solid var(--line);background:none;border-radius:8px;padding:8px 12px}
+button{cursor:pointer}.pri{background:var(--ac);color:var(--bg);border:0}
+input,textarea{width:100%;min-width:0}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}.grow{flex:1;min-width:0}
+img.av{width:36px;height:36px;border-radius:50%}
+article{border-bottom:1px solid var(--line);padding:10px 0}article>img{width:100%;border-radius:4px}
+p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;padding:14px}nav .on{color:var(--ac);font-weight:800}
+#login{text-align:center;padding:30vh 20px}#login h1{font-size:56px;color:var(--ac);margin:0}
+#msgs{height:55vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.b{border:1px solid var(--line);border-radius:14px;padding:6px 12px;max-width:80%;align-self:flex-start}
+.b.me{align-self:flex-end;background:var(--ac);color:var(--bg)}
+#call{position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9}
+#call video{width:100%;max-height:60vh}#local{width:120px!important}
+.logo{font:800 30px 'Bricolage Grotesque',sans-serif;background:linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:#000;z-index:2}header small,#login small{font-size:13px;color:#a8a8a8;margin-left:6px}
+input,textarea{background:#121212}
+#login{max-width:360px;margin:auto;padding:14vh 20px}#login h1{margin:0}#login input{margin-top:8px}#login button{width:100%;margin-top:10px}
+#swap{border:0;color:var(--ac)}
+#stories{display:flex;gap:14px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--line)}
+#stories button{border:0;padding:0;width:68px;flex:none;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#stories img{width:64px;height:64px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6)}
+article>img{margin:0 -12px;width:calc(100% + 24px);max-width:none;border-radius:0}article>button{border:0;padding:4px 0;font-size:20px}
+nav button{font-size:22px}
+</style></head><body>
+<div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
+<input id="uname" placeholder="Nama" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
+<button class="pri" id="go">Login</button><button id="gbtn">Lanjut dengan Google</button><button id="swap">Belum punya akun? Sign up</button></div>
+<div id="app" hidden>
+<header><span class="logo">coumun</span><small>by Kanzz</small></header>
+<main>
+<section id="home">
+ <div id="stories"></div>
+ <textarea id="text" maxlength="1000" placeholder="Lagi mikirin apa?"></textarea>
+ <div class="row"><input type="file" id="photo" accept="image/*" class="grow"><button class="pri" id="send">Posting</button></div>
+ <div id="feed"></div>
+</section>
+<section id="friends" hidden><h3>Teman & permintaan</h3><div id="flist"></div><h3>Semua anggota</h3><div id="ulist"></div></section>
+<section id="chat" hidden>
+ <div class="row"><button id="back">Kembali</button><b class="grow" id="cname"></b><button id="voice">Telpon</button><button id="video">Video</button></div>
+ <div id="msgs"></div>
+ <div class="row"><input id="msg" placeholder="Tulis pesan" maxlength="1000"><button class="pri" id="msend">Kirim</button></div>
+</section>
+</main>
+<nav><button data-v="home" class="on" aria-label="Beranda">⌂</button><button id="new" aria-label="Posting baru">＋</button><button data-v="friends" aria-label="Teman dan chat">♡</button><button id="out" aria-label="Keluar">⏻</button></nav>
+</div>
+<div id="call" hidden><div id="cstat"></div><video id="remote" autoplay playsinline></video><video id="local" autoplay playsinline muted></video>
+<div class="row"><button class="pri" id="answer">Angkat</button><button id="hang">Tutup</button></div></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,onSnapshot,query,where,orderBy,limit,serverTimestamp,arrayUnion,arrayRemove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// GANTI dengan config Firebase milikmu
+const app=initializeApp({apiKey:"ISI",authDomain:"ISI.firebaseapp.com",projectId:"ISI",appId:"ISI"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const fail=e=>alert("Gagal: "+e.message);
+let me,users={},fr={},chatWith,subs=[],chatSub;
+
+$("gbtn").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(fail);
+let signup=false,newName="";
+$("swap").onclick=()=>{signup=!signup;$("uname").hidden=!signup;$("go").textContent=signup?"Sign up":"Login";$("swap").textContent=signup?"Sudah punya akun? Login":"Belum punya akun? Sign up"};
+$("go").onclick=async()=>{try{
+ const email=$("email").value.trim(),pw=$("pass").value;
+ if(!signup)return await signInWithEmailAndPassword(auth,email,pw);
+ newName=$("uname").value.trim();if(!newName)return alert("Isi nama dulu");
+ const c=await createUserWithEmailAndPassword(auth,email,pw);
+ await updateProfile(c.user,{displayName:newName});
+ await setDoc(doc(db,"users",c.user.uid),{name:newName,photo:""});
+}catch(e){fail(e)}};
+$("new").onclick=()=>{show("home");scrollTo(0,0);$("text").focus()};
+$("out").onclick=async()=>{await signOut(auth);location.reload()};
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){for(const s of ["home","friends","chat"])$(s).hidden=s!==v;
+ document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
+const pid=u=>[me.uid,u].sort().join("_");
+const ava=uid=>users[uid]?.photo||"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#333"/><text x="20" y="27" font-size="20" fill="#fff" text-anchor="middle">${(users[uid]?.name||"?")[0].replace(/[<&]/,"?")}</text></svg>`);
+const head=(uid,...extra)=>el("div",{className:"row"},el("img",{className:"av",src:ava(uid),alt:"",referrerPolicy:"no-referrer"}),el("b",{className:"grow",textContent:users[uid]?.name||"Anggota"}),...extra);
+
+onAuthStateChanged(auth,async u=>{
+ if(!u)return;me=u;$("login").hidden=true;$("app").hidden=false;
+ await setDoc(doc(db,"users",u.uid),{name:u.displayName||newName||"Anggota",photo:u.photoURL||""}).catch(fail);
+ onSnapshot(collection(db,"users"),s=>{s.forEach(d=>users[d.id]=d.data());drawFriends();if(!subs.length)startFeed()},fail);
+ onSnapshot(query(collection(db,"friendships"),where("users","array-contains",u.uid)),s=>{fr={};s.forEach(d=>fr[d.id]=d.data());drawFriends()},fail);
+ listenCalls();
+});
+
+// ---------- Feed ----------
+const cards={};
+function startFeed(){
+ subs.push(onSnapshot(query(collection(db,"posts"),orderBy("t","desc"),limit(30)),{includeMetadataChanges:false},s=>{
+  s.docChanges().forEach(c=>{
+   const id=c.doc.id,p=c.doc.data({serverTimestamps:"estimate"});
+   if(c.type==="removed"){cards[id]?.node.remove();delete cards[id];return}
+   if(!cards[id]){cards[id]=makeCard(id,p);$("feed").insertBefore(cards[id].node,$("feed").children[c.newIndex]||null)}
+   const liked=p.likes.includes(me.uid);
+   cards[id].like.textContent=(liked?"♥ ":"♡ ")+p.likes.length;
+   cards[id].like.onclick=()=>updateDoc(doc(db,"posts",id),{likes:liked?arrayRemove(me.uid):arrayUnion(me.uid)}).catch(fail);
+  })},fail));
+}
+function makeCard(id,p){
+ const like=el("button"),list=el("div"),input=el("input",{placeholder:"Tulis komentar",maxLength:500});
+ const col=collection(db,"posts",id,"comments");
+ const add=()=>{const text=input.value.trim();if(!text)return;input.value="";addDoc(col,{uid:me.uid,text,t:serverTimestamp()}).catch(fail)};
+ input.onkeydown=e=>{if(e.key==="Enter")add()};
+ onSnapshot(query(col,orderBy("t")),s=>list.replaceChildren(...s.docs.map(d=>el("p",{},el("b",{textContent:(users[d.data().uid]?.name||"Anggota")+" "}),d.data().text))));
+ const node=el("article",{},head(p.uid));
+ if(p.img)node.append(el("img",{src:p.img,alt:"Foto postingan"}));
+ node.append(like,el("p",{},el("b",{textContent:(users[p.uid]?.name||"Anggota")+" "}),p.text),list,el("div",{className:"row"},input,el("button",{textContent:"Kirim",onclick:add})));
+ return{node,like};
+}
+function shrink(file){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=el("canvas",{width:i.width*k,height:i.height*k});c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};i.onerror=()=>no(Error("Foto tidak bisa dibaca"));i.src=URL.createObjectURL(file)})}
+$("send").onclick=async()=>{try{
+ const text=$("text").value.trim(),f=$("photo").files[0];if(!text&&!f)return;
+ $("send").disabled=true;
+ await addDoc(collection(db,"posts"),{uid:me.uid,text,img:f?await shrink(f):"",likes:[],t:serverTimestamp()});
+ $("text").value="";$("photo").value="";
+}catch(e){fail(e)}$("send").disabled=false};
+
+// ---------- Teman ----------
+function drawFriends(){
+ const mine=[],others=[];
+ for(const uid in users){if(uid===me.uid)continue;const id=pid(uid),f=fr[id];
+  const btn=(textContent,onclick)=>el("button",{textContent,onclick});
+  if(!f)others.push(head(uid,btn("Tambah",()=>setDoc(doc(db,"friendships",id),{users:id.split("_"),from:me.uid,status:"pending"}).catch(fail))));
+  else if(f.status==="ok")mine.push(head(uid,btn("Chat",()=>openChat(uid))));
+  else if(f.from===me.uid)mine.push(head(uid,el("span",{textContent:"Menunggu"})));
+  else mine.push(head(uid,btn("Terima",()=>updateDoc(doc(db,"friendships",id),{status:"ok"}).catch(fail))));
+ }
+ $("stories").replaceChildren(...[me.uid,...Object.keys(users).filter(u=>u!==me.uid&&fr[pid(u)]?.status==="ok")].map(u=>el("button",{onclick:()=>u===me.uid?$("text").focus():openChat(u)},el("img",{src:ava(u),alt:"",referrerPolicy:"no-referrer"}),el("div",{textContent:u===me.uid?"Kamu":users[u]?.name||""}))));
+ $("flist").replaceChildren(...(mine.length?mine:[el("p",{textContent:"Belum ada teman. Tambah dari daftar di bawah."})]));
+ $("ulist").replaceChildren(...others);
+}
+
+// ---------- Chat ----------
+function openChat(uid){
+ chatWith=uid;chatSub?.();$("msgs").replaceChildren();$("cname").textContent=users[uid].name;show("chat");
+ chatSub=onSnapshot(query(collection(db,"friendships",pid(uid),"msgs"),orderBy("t")),s=>{
+  $("msgs").replaceChildren(...s.docs.map(d=>el("div",{className:"b"+(d.data().uid===me.uid?" me":""),textContent:d.data().text})));
+  $("msgs").scrollTop=1e9},fail);
+}
+const sendMsg=()=>{const text=$("msg").value.trim();if(!text)return;$("msg").value="";addDoc(collection(db,"friendships",pid(chatWith),"msgs"),{uid:me.uid,text,t:serverTimestamp()}).catch(fail)};
+$("msend").onclick=sendMsg;$("msg").onkeydown=e=>{if(e.key==="Enter")sendMsg()};
+$("back").onclick=()=>show("friends");
+
+// ---------- Telpon (WebRTC) ----------
+let pc,stream,callRef,stops=[],incoming;
+async function setup(video,mine,theirs){
+ stream=await navigator.mediaDevices.getUserMedia({audio:true,video});
+ $("local").srcObject=stream;
+ pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+ stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+ pc.ontrack=e=>{$("remote").srcObject=e.streams[0];$("cstat").textContent="Tersambung"};
+ const ref=callRef;
+ pc.onicecandidate=e=>{if(e.candidate)addDoc(collection(ref,mine),e.candidate.toJSON())};
+ return()=>stops.push(onSnapshot(collection(ref,theirs),s=>s.docChanges().forEach(c=>{if(c.type==="added")pc.addIceCandidate(c.doc.data()).catch(()=>{})})));
+}
+const panel=(text,canAnswer)=>{$("call").hidden=false;$("cstat").textContent=text;$("answer").hidden=!canAnswer};
+async function startCall(video){
+ if(callRef)return;
+ try{
+  callRef=doc(collection(db,"calls"));panel("Memanggil "+users[chatWith].name+"…");
+  const listen=await setup(video,"a","b");
+  const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+  await setDoc(callRef,{from:me.uid,to:chatWith,pid:pid(chatWith),video,offer:{type:offer.type,sdp:offer.sdp},status:"ring",t:serverTimestamp()});
+  stops.push(onSnapshot(callRef,async s=>{const d=s.data();if(!d)return;
+   if(d.status==="end")return end(false);
+   if(d.answer&&!pc.currentRemoteDescription){await pc.setRemoteDescription(d.answer);listen()}}));
+ }catch(e){fail(e);end(true)}
+}
+function listenCalls(){
+ onSnapshot(query(collection(db,"calls"),where("to","==",me.uid),where("status","==","ring")),s=>{
+  const d=s.docs.find(d=>Date.now()-(d.data().t?.toMillis()||0)<60000);
+  if(d&&!callRef){callRef=d.ref;incoming=d.data();panel((users[incoming.from]?.name||"Teman")+" menelpon",true);
+   stops.push(onSnapshot(callRef,x=>{if(x.data()?.status==="end")end(false)}))}
+ },fail);
+}
+$("answer").onclick=async()=>{try{
+ $("answer").hidden=true;
+ const listen=await setup(incoming.video,"b","a");
+ await pc.setRemoteDescription(incoming.offer);
+ const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+ await updateDoc(callRef,{answer:{type:answer.type,sdp:answer.sdp},status:"live"});listen();
+}catch(e){fail(e);end(true)}};
+function end(tell){
+ if(tell&&callRef)updateDoc(callRef,{status:"end"}).catch(()=>{});
+ stops.forEach(f=>f());stops=[];pc?.close();stream?.getTracks().forEach(t=>t.stop());
+ pc=stream=callRef=incoming=null;$("remote").srcObject=$("local").srcObject=null;$("call").hidden=true;
+}
+$("voice").onclick=()=>startCall(false);$("video").onclick=()=>startCall(true);$("hang").onclick=()=>end(true);
+</script></body></html>
