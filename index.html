@@ -33,6 +33,20 @@ input,textarea{background:#121212}
 #stories img{width:64px;height:64px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6)}
 article>img{margin:0 -12px;width:calc(100% + 24px);max-width:none;border-radius:0}article>button{border:0;padding:4px 0;font-size:20px}
 nav button{font-size:22px}
+.pri,.b.me{background:linear-gradient(45deg,#ec4899,#8b5cf6);color:#fff;border:0;font-weight:800}
+input,textarea{border-radius:12px}textarea{resize:none;min-height:70px}
+#login{margin-top:6vh;padding:40px 24px;text-align:center;border:1px solid var(--line);border-radius:24px;background:radial-gradient(circle at 50% 0,#3b1457,#0a0a0a 65%)}
+#login .logo{font-size:52px}#login button{border-radius:12px;padding:12px}
+#composer{background:#0d0d0d;border:1px solid var(--line);border-radius:16px;padding:10px;margin:12px 0}#composer .row{margin-bottom:0}
+input[type=file]{font-size:12px;border:0;background:none}
+article{border:1px solid var(--line);border-radius:16px;padding:6px 12px 10px;margin:14px 0;background:#0a0a0a}
+article>button.liked{color:#ff3b5c}
+#feed:empty::after{content:"Belum ada postingan. Jadi yang pertama!";display:block;text-align:center;padding:50px 0;color:#888}
+#friends .row{background:#0d0d0d;border:1px solid var(--line);border-radius:14px;padding:10px}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#me{text-align:center;padding-top:20px}#me>img{width:96px;height:96px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6)}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:14px}
+#grid>*{aspect-ratio:1;width:100%;object-fit:cover;background:#151515;overflow:hidden;margin:0;padding:6px;font-size:12px}#grid>img{padding:0}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nama" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -42,18 +56,19 @@ nav button{font-size:22px}
 <main>
 <section id="home">
  <div id="stories"></div>
- <textarea id="text" maxlength="1000" placeholder="Lagi mikirin apa?"></textarea>
- <div class="row"><input type="file" id="photo" accept="image/*" class="grow"><button class="pri" id="send">Posting</button></div>
+ <div id="composer"><textarea id="text" maxlength="1000" placeholder="Lagi mikirin apa?"></textarea>
+ <div class="row"><input type="file" id="photo" accept="image/*" class="grow"><button class="pri" id="send">Posting</button></div></div>
  <div id="feed"></div>
 </section>
 <section id="friends" hidden><h3>Teman & permintaan</h3><div id="flist"></div><h3>Semua anggota</h3><div id="ulist"></div></section>
+<section id="me" hidden><img id="mava" alt=""><h3 id="mname"></h3><p id="mstat"></p><div id="grid"></div></section>
 <section id="chat" hidden>
  <div class="row"><button id="back">Kembali</button><b class="grow" id="cname"></b><button id="voice">Telpon</button><button id="video">Video</button></div>
  <div id="msgs"></div>
  <div class="row"><input id="msg" placeholder="Tulis pesan" maxlength="1000"><button class="pri" id="msend">Kirim</button></div>
 </section>
 </main>
-<nav><button data-v="home" class="on" aria-label="Beranda">⌂</button><button id="new" aria-label="Posting baru">＋</button><button data-v="friends" aria-label="Teman dan chat">♡</button><button id="out" aria-label="Keluar">⏻</button></nav>
+<nav><button data-v="home" class="on" aria-label="Beranda"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></button><button id="new" aria-label="Posting baru"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 8v8M8 12h8"/></svg></button><button data-v="friends" aria-label="Teman dan chat"><svg viewBox="0 0 24 24"><path d="M21 3L3 10l7 3 3 7zM10 13l11-10"/></svg></button><button data-v="me" aria-label="Profil"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0"/></svg></button><button id="out" aria-label="Keluar"><svg viewBox="0 0 24 24"><path d="M10 4H4v16h6M15 8l4 4-4 4M19 12H9"/></svg></button></nav>
 </div>
 <div id="call" hidden><div id="cstat"></div><video id="remote" autoplay playsinline></video><video id="local" autoplay playsinline muted></video>
 <div class="row"><button class="pri" id="answer">Angkat</button><button id="hang">Tutup</button></div></div>
@@ -71,7 +86,7 @@ const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(t
 const fail=e=>alert("Gagal: "+e.message);
 let me,users={},fr={},chatWith,subs=[],chatSub;
 
-$("gbtn").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(fail);
+$("gbtn").onclick=()=>signInWithPopup(auth,Object.assign(new GoogleAuthProvider(),{customParameters:{prompt:"select_account"}})).catch(fail);
 let signup=false,newName="";
 $("swap").onclick=()=>{signup=!signup;$("uname").hidden=!signup;$("go").textContent=signup?"Sign up":"Login";$("swap").textContent=signup?"Sudah punya akun? Login":"Belum punya akun? Sign up"};
 $("go").onclick=async()=>{try{
@@ -85,7 +100,8 @@ $("go").onclick=async()=>{try{
 $("new").onclick=()=>{show("home");scrollTo(0,0);$("text").focus()};
 $("out").onclick=async()=>{await signOut(auth);location.reload()};
 document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));
-function show(v){for(const s of ["home","friends","chat"])$(s).hidden=s!==v;
+function show(v){for(const s of ["home","friends","chat","me"])$(s).hidden=s!==v;
+ if(v==="me")drawMe();
  document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
 const pid=u=>[me.uid,u].sort().join("_");
 const ava=uid=>users[uid]?.photo||"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#333"/><text x="20" y="27" font-size="20" fill="#fff" text-anchor="middle">${(users[uid]?.name||"?")[0].replace(/[<&]/,"?")}</text></svg>`);
@@ -108,6 +124,7 @@ function startFeed(){
    if(c.type==="removed"){cards[id]?.node.remove();delete cards[id];return}
    if(!cards[id]){cards[id]=makeCard(id,p);$("feed").insertBefore(cards[id].node,$("feed").children[c.newIndex]||null)}
    const liked=p.likes.includes(me.uid);
+   cards[id].like.classList.toggle("liked",liked);
    cards[id].like.textContent=(liked?"♥ ":"♡ ")+p.likes.length;
    cards[id].like.onclick=()=>updateDoc(doc(db,"posts",id),{likes:liked?arrayRemove(me.uid):arrayUnion(me.uid)}).catch(fail);
   })},fail));
@@ -130,6 +147,17 @@ $("send").onclick=async()=>{try{
  await addDoc(collection(db,"posts"),{uid:me.uid,text,img:f?await shrink(f):"",likes:[],t:serverTimestamp()});
  $("text").value="";$("photo").value="";
 }catch(e){fail(e)}$("send").disabled=false};
+
+// ---------- Profil ----------
+let mySub;
+function drawMe(){
+ $("mava").src=ava(me.uid);$("mname").textContent=users[me.uid]?.name||"";
+ mySub??=onSnapshot(query(collection(db,"posts"),where("uid","==",me.uid)),s=>{
+  const n=Object.values(fr).filter(f=>f.status==="ok").length;
+  $("mstat").textContent=s.size+" postingan, "+n+" teman";
+  $("grid").replaceChildren(...s.docs.map(d=>d.data()).sort((a,b)=>(b.t?.toMillis()||0)-(a.t?.toMillis()||0)).map(p=>p.img?el("img",{src:p.img,alt:p.text}):el("div",{textContent:p.text})));
+ },fail);
+}
 
 // ---------- Teman ----------
 function drawFriends(){
