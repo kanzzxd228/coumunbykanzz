@@ -71,13 +71,30 @@ article>div{min-width:0}article img.pic{width:100%;border-radius:14px;border:1px
 [data-a],[data-n]{cursor:pointer}
 .ver::after{content:"✓";display:inline-block;margin-left:4px;width:15px;height:15px;border-radius:50%;background:#1d9bf0;color:#fff;font:800 10px/15px sans-serif;text-align:center}
 #call .tile{cursor:pointer}#call .tiles.focus .tile{flex:0 0 30%;order:2;max-height:14vh}#call .tiles.focus .tile.big{flex:0 0 100%;order:1;max-height:64vh;height:64vh;aspect-ratio:auto}#call{overflow:auto}
+/* polesan */
+:root{--g:linear-gradient(45deg,#f59e0b,#ec4899,#8b5cf6)}
+body{background:radial-gradient(900px 420px at 50% -120px,#2a1248,#101010 70%) fixed #101010}
+header{background:#101010cc;backdrop-filter:blur(14px)}header .logo{background:var(--g)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+button,.file{transition:transform .15s,background .2s}button:active,.file:active{transform:scale(.92)}
+.pri,.b.me{background:var(--g);color:#fff}.file{border-radius:20px;background:#1c1c1c}
+input,textarea{outline:0}input:focus{border-color:#8b5cf6}
+article,#msgs .b,#flist>.row,#ulist>.row,#glist>.row{animation:up .3s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+article>img.av,article>.av{padding:2px;background:var(--g)}
+.liked svg{animation:pop .35s}@keyframes pop{50%{transform:scale(1.45)}}
+nav{left:12px;right:12px;bottom:12px;border:1px solid #2c2c2c;border-radius:24px;background:#181818dd;backdrop-filter:blur(14px)}
+nav .on{filter:drop-shadow(0 0 6px #a855f7)}nav #new{background:var(--g);color:#fff}
+#friends .row,#glist>.row{background:#181818;border:1px solid #2a2a2a;border-radius:16px;padding:10px}
+#banner,#vban{background-image:var(--g)}#mname,#vname{font-size:22px;margin:8px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body:not(.boss) .adm{display:none}#bell{border:0;float:right}#nc{color:#ff3b5c;font-size:14px}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
 <button class="pri" id="go">Login</button><button id="gbtn">Lanjut dengan Google</button><button id="swap">Belum punya akun? Sign up</button></div>
 <div id="nickbox" hidden><h2>Pilih nickname</h2><input id="nick" maxlength="30" placeholder="Nickname"><button class="pri" id="nicksave">Lanjut</button></div>
 <div id="app" hidden>
-<header><span class="logo" style="color:#fff;background:none">@coumun</span><small>by Kanzz</small></header>
+<header><span class="logo" style="color:#fff;background:none">@coumun</span><small>by Kanzz</small> <button id="bell">🔔<b id="nc"></b></button></header>
 <main>
 <section id="home">
  <div id="stories"></div>
@@ -89,6 +106,7 @@ article>div{min-width:0}article img.pic{width:100%;border-radius:14px;border:1px
 <section id="me" hidden><div id="banner"></div><img id="mava" alt=""><h3 id="mname"></h3><p id="mstat"></p>
 <div class="row"><label class="file grow">Ganti foto<input type="file" id="upava" accept="image/*"></label><label class="file grow">Ganti banner<input type="file" id="upban" accept="image/*"></label></div>
 <div class="row"><input id="rename" maxlength="30" placeholder="Nickname baru"><button id="saven">Simpan</button></div><button id="out">Log out</button><div id="grid"></div></section>
+<section id="notif" hidden><h3>Notifikasi</h3><button id="allow">Aktifkan notifikasi browser</button><div id="nlist"></div></section>
 <section id="room" hidden><h3>Free Room</h3><div id="rmsgs" style="height:60vh;overflow:auto"></div><div class="row"><input id="rmsg" maxlength="500" placeholder="Ngobrol bareng semua"><button class="pri" id="rsend">Kirim</button></div></section>
 <section id="chat" hidden>
  <div class="row"><button id="back">Kembali</button><b class="grow" id="cname"></b><button id="voice">Telpon</button><button id="video">Video</button><button id="gset" hidden>Anggota</button></div><div id="gpanel" hidden></div>
@@ -107,7 +125,7 @@ article>div{min-width:0}article img.pic{width:100%;border-radius:14px;border:1px
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,onSnapshot,query,where,orderBy,limit,serverTimestamp,arrayUnion,arrayRemove,getDoc,limitToLast,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,onSnapshot,query,where,orderBy,limit,serverTimestamp,arrayUnion,arrayRemove,getDoc,limitToLast,deleteDoc,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // Config Firebase coumunkanzz
 const app=initializeApp({apiKey:"AIzaSyC0_tBHsl7ouGDtUkjH_gdVdKK0w3CXSdU",authDomain:"coumunkanzz.firebaseapp.com",projectId:"coumunkanzz",appId:"1:129473990727:web:09dbefe51660e6d54e2162"});
@@ -129,7 +147,7 @@ $("go").onclick=async()=>{try{
 $("new").onclick=()=>{show("home");scrollTo(0,0);$("text").focus()};
 $("out").onclick=async()=>{await signOut(auth);location.reload()};
 document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));
-function show(v){for(const s of ["home","friends","chat","me","room"])$(s).hidden=s!==v;
+function show(v){for(const s of ["home","friends","chat","me","room","notif"])$(s).hidden=s!==v;
  if(v==="me")drawMe();
  document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
 const pid=u=>[me.uid,u].sort().join("_");
@@ -150,6 +168,7 @@ function refresh(){
 onAuthStateChanged(auth,async u=>{
  if(!u)return;me=u;$("login").hidden=true;
  try{
+  if((await getDoc(doc(db,"banned",u.uid))).exists()){alert("Akunmu diblokir admin");await signOut(auth);return location.reload()}
   const ref=doc(db,"users",u.uid),old=(await getDoc(ref)).data();
   if(!old?.nick){
    let name=newName;
@@ -160,9 +179,9 @@ onAuthStateChanged(auth,async u=>{
  $("app").hidden=false;startRoom();
  onSnapshot(collection(db,"users"),s=>{s.forEach(d=>users[d.id]=d.data());drawFriends();refresh();if(!subs.length)startFeed()},fail);
  onSnapshot(query(collection(db,"friendships"),where("users","array-contains",u.uid)),s=>{fr={};s.forEach(d=>fr[d.id]=d.data());drawFriends()},fail);
- listenCalls();listenGroups();
+ listenCalls();listenGroups();listenNotifs();
  onSnapshot(collection(db,"verified"),s=>{verified=new Set(s.docs.map(d=>d.id));refresh();drawView()},fail);
- setDoc(doc(db,"verified",u.uid),{}).then(()=>{boss=true;drawView()}).catch(()=>{});
+ setDoc(doc(db,"verified",u.uid),{}).then(()=>{boss=true;document.body.classList.add("boss");drawView()}).catch(()=>{});
 });
 
 // ---------- Feed ----------
@@ -176,20 +195,22 @@ function startFeed(){
    const liked=p.likes.includes(me.uid);
    cards[id].like.classList.toggle("liked",liked);
    cards[id].count.textContent=p.likes.length;
-   cards[id].like.onclick=()=>updateDoc(doc(db,"posts",id),{likes:liked?arrayRemove(me.uid):arrayUnion(me.uid)}).catch(fail);
+   cards[id].like.onclick=()=>updateDoc(doc(db,"posts",id),{likes:liked?arrayRemove(me.uid):arrayUnion(me.uid)}).then(()=>liked||notify(c.doc.data().uid,"menyukai postinganmu","l_"+id)).catch(fail);
   })},fail));
 }
 function makeCard(id,p){
  const count=el("span"),ccount=el("span",{textContent:"0"}),like=el("button",{ariaLabel:"Suka"},icon("M12 20s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"),count);
  const list=el("div"),input=el("input",{placeholder:"Tulis komentar",maxLength:500}),col=collection(db,"posts",id,"comments");
- const add=()=>{const text=input.value.trim();if(!text)return;input.value="";addDoc(col,{uid:me.uid,text,t:serverTimestamp()}).catch(fail)};
+ const add=()=>{const text=input.value.trim();if(!text)return;input.value="";addDoc(col,{uid:me.uid,text,t:serverTimestamp()}).then(()=>notify(p.uid,"mengomentari postinganmu","c_"+id)).catch(fail)};
  input.onkeydown=e=>{if(e.key==="Enter")add()};
  const box=el("div",{hidden:true},list,el("div",{className:"row"},input,el("button",{textContent:"Kirim",onclick:add})));
- onSnapshot(query(col,orderBy("t")),s=>{ccount.textContent=s.size;list.replaceChildren(...s.docs.map(d=>el("p",{},tag(d.data().uid)," "+d.data().text)))});
- const body=el("div",{},tag(p.uid),el("p",{textContent:p.text}));
+ onSnapshot(query(col,orderBy("t")),s=>{ccount.textContent=s.size;list.replaceChildren(...s.docs.map(d=>el("p",{},tag(d.data().uid)," "+d.data().text+" ",el("small",{textContent:ago(d.data().t)}),del(d.ref,d.data().uid===me.uid||p.uid===me.uid))))});
+ const time=el("small",{textContent:ago(p.t)});time.dataset.t=p.t?.toMillis()||Date.now();
+ const body=el("div",{},el("div",{className:"row"},tag(p.uid),time,del(doc(db,"posts",id),p.uid===me.uid)),el("p",{textContent:p.text}));
  if(p.img)body.append(el("img",{className:"pic",src:p.img,alt:"Foto postingan"}));
  body.append(el("div",{className:"act"},like,el("button",{ariaLabel:"Komentar",onclick:()=>box.hidden=!box.hidden},icon("M4 12a8 8 0 114 7l-4 1 1-4z"),ccount)),box);
- return{node:el("article",{},pic(p.uid),body),like,count};
+ const node=el("article",{},pic(p.uid),body);node.dataset.u=p.uid;node.hidden=fr[pid(p.uid)]?.status==="blocked";
+ return{node,like,count};
 }
 function shrink(file,max=900){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=el("canvas",{width:i.width*k,height:i.height*k});c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};i.onerror=()=>no(Error("Foto tidak bisa dibaca"));i.src=URL.createObjectURL(file)})}
 $("send").onclick=async()=>{try{
@@ -232,7 +253,7 @@ let mySub;
 function drawMe(){
  refresh();
  mySub??=onSnapshot(query(collection(db,"posts"),where("uid","==",me.uid)),s=>{
-  const all=Object.values(fr),ing=all.filter(f=>f.status==="ok"||f.from===me.uid).length,ers=all.filter(f=>f.status==="ok"||f.from!==me.uid).length;
+  const all=Object.values(fr).filter(f=>f.status!=="blocked"),ing=all.filter(f=>f.status==="ok"||f.from===me.uid).length,ers=all.filter(f=>f.status==="ok"||f.from!==me.uid).length;
   $("mstat").textContent=s.size+" postingan, "+ers+" pengikut, "+ing+" mengikuti";
   $("grid").replaceChildren(...s.docs.map(d=>d.data()).sort((a,b)=>(b.t?.toMillis()||0)-(a.t?.toMillis()||0)).map(p=>p.img?el("img",{src:p.img,alt:p.text}):el("div",{textContent:p.text})));
  },fail);
@@ -241,18 +262,23 @@ function drawMe(){
 // ---------- Lihat profil ----------
 let viewSub,viewing;
 function follow(uid){
- const id=pid(uid),f=fr[id],btn=(textContent,onclick)=>el("button",{textContent,onclick});
- if(!f)return btn("Ikuti",()=>setDoc(doc(db,"friendships",id),{users:id.split("_"),from:me.uid,status:"pending"}).catch(fail));
- if(f.status==="ok")return btn("Chat / Telpon",()=>{closeView();openChat(uid)});
- if(f.from===me.uid)return el("span",{textContent:"Mengikuti"});
- return btn("Ikuti balik",()=>updateDoc(doc(db,"friendships",id),{status:"ok"}).catch(fail));
+ const id=pid(uid),f=fr[id],ref=doc(db,"friendships",id),btn=(textContent,onclick)=>el("button",{textContent,onclick});
+ const users2=id.split("_"),box=el("span",{className:"row"});
+ if(!f)box.append(btn("Ikuti",()=>setDoc(ref,{users:users2,from:me.uid,status:"pending"}).then(()=>notify(uid,"mulai mengikutimu","f")).catch(fail)));
+ else if(f.status==="blocked"){if(f.from===me.uid)box.append(btn("Buka blokir",()=>deleteDoc(ref).catch(fail)));return box}
+ else if(f.status==="ok")box.append(btn("Chat",()=>{closeView();openChat(uid)}),btn("Berhenti ikuti",()=>updateDoc(ref,{status:"pending",from:uid}).catch(fail)));
+ else if(f.from===me.uid)box.append(btn("Batal ikuti",()=>deleteDoc(ref).catch(fail)));
+ else box.append(btn("Ikuti balik",()=>updateDoc(ref,{status:"ok"}).then(()=>notify(uid,"mengikuti balik","f")).catch(fail)));
+ box.append(btn("Blokir",()=>{if(!box.dataset.sure){box.dataset.sure=1;box.lastChild.textContent="Yakin blokir?";return}
+  setDoc(ref,{users:users2,from:me.uid,status:"blocked"}).catch(fail)}));
+ return box;
 }
 function drawView(){
  if(!viewing)return;const u=users[viewing]||{};
  $("vava").src=ava(viewing);$("vname").textContent=nm(viewing);$("vname").classList.toggle("ver",verified.has(viewing));
  $("vban").style.backgroundImage=u.banner?`url("${encodeURI(u.banner)}")`:"";
  const u2=viewing,mark=doc(db,"verified",u2);
- $("vact").replaceChildren(...(u2===me.uid?[]:[follow(u2)]),...(boss&&u2!==me.uid?[el("button",{textContent:verified.has(u2)?"Cabut centang":"Beri centang biru",onclick:()=>(verified.has(u2)?deleteDoc(mark):setDoc(mark,{})).catch(fail)})]:[]));
+ $("vact").replaceChildren(...(u2===me.uid?[]:[follow(u2)]),...(boss&&u2!==me.uid?[el("button",{textContent:"Blokir dari Coumun",onclick:()=>confirm("Blokir akun ini dari Coumun?")&&setDoc(doc(db,"banned",u2),{}).catch(fail)}),el("button",{textContent:"Buka banned",onclick:()=>deleteDoc(doc(db,"banned",u2)).catch(fail)}),el("button",{textContent:verified.has(u2)?"Cabut centang":"Beri centang biru",onclick:()=>(verified.has(u2)?deleteDoc(mark):setDoc(mark,{})).catch(fail)})]:[]));
 }
 function openProfile(uid){
  viewing=uid;viewSub?.();$("vgrid").replaceChildren();drawView();$("view").hidden=false;
@@ -263,17 +289,30 @@ $("vclose").onclick=closeView;
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a],[data-n]");if(t&&!t.closest("#stories"))openProfile(t.dataset.a||t.dataset.n)});
 $("search").oninput=()=>drawFriends();
 
+// ---------- Waktu, hapus, notifikasi ----------
+function ago(t){const m=Math.floor((Date.now()-(t?.toMillis?t.toMillis():+t||Date.now()))/60000);return m<1?"baru saja":m<60?m+" mnt":m<1440?Math.floor(m/60)+" jam":Math.floor(m/1440)+" hari"}
+setInterval(()=>document.querySelectorAll("[data-t]").forEach(e=>e.textContent=ago(+e.dataset.t)),60000);
+function del(ref,mine){const b=el("button",{textContent:"Hapus",className:mine?"":"adm"});b.onclick=()=>{if(b.textContent==="Hapus")return b.textContent="Yakin?";deleteDoc(ref).catch(fail)};return b}
+function notify(to,text,key){if(to!==me.uid)setDoc(doc(db,"users",to,"notifs",key+"_"+me.uid),{uid:me.uid,text,read:false,t:serverTimestamp()}).catch(console.error)}
+function listenNotifs(){
+ let first=true;
+ onSnapshot(query(collection(db,"users",me.uid,"notifs"),orderBy("t","desc"),limit(30)),s=>{
+  const n=s.docs.filter(d=>!d.data().read).length;$("nc").textContent=n||"";
+  $("nlist").replaceChildren(...s.docs.map(d=>head(d.data().uid,el("span",{textContent:d.data().text+" · "+ago(d.data().t)}))));
+  if(!first&&window.Notification?.permission==="granted")s.docChanges().forEach(c=>{if(c.type!=="removed"&&!c.doc.data().read)try{new Notification("coumun",{body:nm(c.doc.data().uid)+" "+c.doc.data().text})}catch(e){}});
+  first=false;if(!$("notif").hidden)markRead(s.docs);
+ },fail);
+}
+const markRead=docs=>docs.forEach(d=>d.data().read||updateDoc(d.ref,{read:true}).catch(console.error));
+$("bell").onclick=async()=>{show("notif");markRead((await getDocs(query(collection(db,"users",me.uid,"notifs"),orderBy("t","desc"),limit(30)))).docs)};
+$("allow").onclick=()=>window.Notification?Notification.requestPermission().then(p=>alert(p==="granted"?"Notifikasi aktif":"Notifikasi ditolak")):alert("Browser ini tidak mendukung notifikasi");
+
 // ---------- Teman ----------
 function drawFriends(){
  const mine=[],others=[];
- for(const uid in users){if(uid===me.uid||!nm(uid).toLowerCase().includes($("search").value.trim().toLowerCase()))continue;const id=pid(uid),f=fr[id];
-  const btn=(textContent,onclick)=>el("button",{textContent,onclick});
-  if(!f)others.push(head(uid,btn("Ikuti",()=>setDoc(doc(db,"friendships",id),{users:id.split("_"),from:me.uid,status:"pending"}).catch(fail))));
-  else if(f.status==="ok")mine.push(head(uid,btn("Chat",()=>openChat(uid))));
-  else if(f.from===me.uid)mine.push(head(uid,el("span",{textContent:"Mengikuti"})));
-  else mine.push(head(uid,btn("Ikuti balik",()=>updateDoc(doc(db,"friendships",id),{status:"ok"}).catch(fail))));
+ for(const uid in users){if(uid===me.uid||!nm(uid).toLowerCase().includes($("search").value.trim().toLowerCase()))continue;const f=fr[pid(uid)];(f&&f.status!=="blocked"?mine:others).push(head(uid,follow(uid)));
  }
- $("stories").replaceChildren(...[me.uid,...Object.keys(users).filter(u=>u!==me.uid&&fr[pid(u)]?.status==="ok")].map(u=>el("button",{onclick:()=>u===me.uid?$("text").focus():openChat(u)},el("img",{src:ava(u),alt:"",referrerPolicy:"no-referrer"}),el("div",{textContent:u===me.uid?"Kamu":users[u]?.name||""}))));
+ document.querySelectorAll("#feed article").forEach(a=>a.hidden=fr[pid(a.dataset.u)]?.status==="blocked");
  drawView();
  $("flist").replaceChildren(...(mine.length?mine:[el("p",{textContent:"Belum ada teman. Tambah dari daftar di bawah."})]));
  $("ulist").replaceChildren(...others);
@@ -307,7 +346,7 @@ function listenGroups(){
 }
 $("gmake").onclick=()=>{const name=$("gname").value.trim();if(!name)return;$("gname").value="";addDoc(collection(db,"groups"),{name,admin:me.uid,members:[me.uid]}).catch(fail)};
 $("gset").onclick=()=>$("gpanel").hidden=!$("gpanel").hidden;
-const sendMsg=()=>{const text=$("msg").value.trim();if(!text||!chat)return;$("msg").value="";addDoc(collection(db,...chat.path,"msgs"),{uid:me.uid,text,t:serverTimestamp()}).catch(fail)};
+const sendMsg=()=>{const text=$("msg").value.trim();if(!text||!chat)return;$("msg").value="";{const to=chat.uid;addDoc(collection(db,...chat.path,"msgs"),{uid:me.uid,text,t:serverTimestamp()}).then(()=>to&&notify(to,"mengirim pesan","m")).catch(fail)}};
 $("msend").onclick=sendMsg;$("msg").onkeydown=e=>{if(e.key==="Enter")sendMsg()};
 $("back").onclick=()=>show("friends");
 
