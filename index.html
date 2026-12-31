@@ -63,8 +63,8 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,collection,doc,addDoc,setDoc,updateDoc,onSnapshot,query,where,orderBy,limit,serverTimestamp,arrayUnion,arrayRemove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// GANTI dengan config Firebase milikmu
-const app=initializeApp({apiKey:"ISI",authDomain:"ISI.firebaseapp.com",projectId:"ISI",appId:"ISI"});
+// Config Firebase coumunkanzz
+const app=initializeApp({apiKey:"AIzaSyC0_tBHsl7ouGDtUkjH_gdVdKK0w3CXSdU",authDomain:"coumunkanzz.firebaseapp.com",projectId:"coumunkanzz",appId:"1:129473990727:web:09dbefe51660e6d54e2162"});
 const auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
