@@ -381,11 +381,15 @@ function igSong(body,p){
  const img=body.querySelector("img.pic"),t=p.track&&!p.track.yt&&okTrack(p.track)?p.track:null,src=p.music?.startsWith("data:")?p.music:t?.p;
  if(!img||!src)return;
  body.querySelectorAll(".trk,.vn").forEach(x=>x.remove());[...body.querySelectorAll("small")].filter(x=>x.textContent==="🎵 Lagu").forEach(x=>x.remove());
- const a=new Audio(src);a.preload="none";const at=+(src.startsWith("https:")&&src.split("#t=")[1])||0;a.onended=()=>{a.currentTime=at;a.play().catch(()=>{})};
+ const a=clipAudio(src);
  const spk=el("span",{className:"spk",textContent:"🔇",role:"button",ariaLabel:"Suara"}),box=el("div",{className:"igp"});
  img.replaceWith(box);box.append(img,el("span",{className:"lbl",textContent:"🎵 "+(t?t.n+" · "+t.a:"Lagu")}),spk);
  box.ig={a,spk};box.onclick=()=>{soundOn=!(soundOn&&!a.paused);igPlay(box.ig)};igWatch.observe(box);
  if(t)box.after(el("small",{},el("a",{href:t.u,target:"_blank",rel:"noopener",textContent:"Apple Music",style:"color:#888"})));
+}
+function clipAudio(src){
+ const m=src.startsWith("https:")&&src.match(/#t=(\d+)(?:,(\d+))?/),from=m?+m[1]:0,to=m&&m[2]?+m[2]:0,a=new Audio(m?src.split("#")[0]:src);
+ a.currentTime=from;a.ontimeupdate=()=>{if(to&&a.currentTime>=to)a.currentTime=from};a.onended=()=>{a.currentTime=from;a.play().catch(()=>{})};return a;
 }
 function postRow(p){
  const body=el("div",{},tag(p.uid),el("small",{textContent:" "+ago(p.t)}),el("p",{textContent:p.text||""}));
@@ -557,14 +561,16 @@ function musicPicker(){
  const stop=()=>a.pause(),clear=()=>{stop();track=null;q.value="";hits.replaceChildren();chosen.replaceChildren()};
  const btn=(textContent,onclick,extra={})=>el("button",{type:"button",textContent,onclick,...extra});
  function pick(r){
-  hits.replaceChildren();track=null;a.src=r.previewUrl;const name=r.trackName+" · "+r.artistName;
-  const bar=el("input",{type:"range",min:0,max:25,value:0,ariaLabel:"Mulai lagu dari"}),info=el("small",{textContent:"Mulai detik 0"});
-  const play=()=>{a.currentTime=+bar.value;a.play().catch(()=>{})};
-  const set=()=>track={p:r.previewUrl+"#t="+bar.value,u:r.trackViewUrl,n:r.trackName,a:r.artistName};set();
-  bar.oninput=()=>{info.textContent="Mulai detik "+bar.value;set()};bar.onchange=play;
-  const done=()=>{stop();const at=+bar.value;track={p:r.previewUrl+"#t="+at,u:r.trackViewUrl,n:r.trackName,a:r.artistName};
-   chosen.replaceChildren(el("div",{className:"picked"},"✓ "+name+" · detik "+at,btn("Ubah",()=>pick(r)),btn("✕",clear)))};
-  chosen.replaceChildren(el("b",{textContent:name}),bar,info,el("div",{className:"music"},btn("▶ Dengar",play),btn("⏸ Jeda",stop),btn("✓ Pakai lagu ini",done,{className:"pri"}),btn("Batal",clear)));
+  hits.replaceChildren();a.src=r.previewUrl;const name=r.trackName+" · "+r.artistName;
+  const range=(label,min,max,value)=>el("input",{type:"range",min,max,value,ariaLabel:label}),start=range("Awal klip",0,25,0),len=range("Panjang klip",5,30,15),info=el("small",{});
+  let from=0,to=15;
+  const set=()=>{from=+start.value;to=Math.min(30,from+ +len.value);info.textContent="Klip: detik "+from+" sampai "+to;track={p:r.previewUrl+"#t="+from+","+to,u:r.trackViewUrl,n:r.trackName,a:r.artistName}};
+  const play=()=>{a.currentTime=from;a.play().catch(()=>{})};
+  a.ontimeupdate=()=>{if(a.currentTime>=to)a.currentTime=from};a.onended=play;
+  start.oninput=len.oninput=set;start.onchange=len.onchange=play;set();
+  const done=()=>{stop();chosen.replaceChildren(el("div",{className:"picked"},"✓ "+name+" · "+from+"–"+to+" dtk",btn("Ubah",()=>pick(r)),btn("✕",clear)))};
+  chosen.replaceChildren(el("b",{textContent:name}),el("small",{textContent:" Mulai dari"}),start,el("small",{textContent:"Panjang klip"}),len,info,
+   el("div",{className:"music"},btn("▶ Dengar",play),btn("⏸ Jeda",stop),btn("✓ Pakai klip ini",done,{className:"pri"}),btn("Batal",clear)));
   play();
  }
  const search=async()=>{const term=q.value.trim();if(!term)return;hits.textContent="Mencari…";
@@ -631,10 +637,10 @@ function showStory(list,i){
  const x=list[i];if(!x)return;
  const box=popup(el("b",{textContent:nm(x.uid)+" · "+ago(x.t)}),el("br"),x.video?videoEl(x.video,x.music||(okTrack(x.track)?x.track.p:"")):el("img",{src:x.img.startsWith("data:")?x.img:"",alt:"Story"}));
  const src=x.music?.startsWith("data:")?x.music:okTrack(x.track)?x.track.p:"";
- const song=!x.video&&src?new Audio(src):null;
+ const song=!x.video&&src?clipAudio(src):null;
  if(x.track?.yt){if(okTrack(x.track))box.firstChild.append(trackEl(x.track,true))}
  else if(okTrack(x.track))box.firstChild.append(el("a",{href:x.track.u,target:"_blank",rel:"noopener",textContent:"🎵 "+x.track.n+" · "+x.track.a+" (Apple Music)"}));
- if(song){song.loop=true;song.play().catch(()=>{});box.firstChild.append(button("🎵 Putar / jeda lagu",()=>song.paused?song.play():song.pause()))}
+ if(song){song.play().catch(()=>{});box.firstChild.append(button("🎵 Putar / jeda lagu",()=>song.paused?song.play():song.pause()))}
  if(spotId("https://open.spotify.com/track/"+x.spot))box.firstChild.append(spotEl(x.spot));
  const stop=()=>{song?.pause();box.querySelector("video")?.pause()};box.querySelector("video")?.play().catch(()=>{});
  const next=()=>{stop();box.remove();showStory(list,i+1)};
