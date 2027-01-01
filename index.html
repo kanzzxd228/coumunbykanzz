@@ -560,7 +560,8 @@ function musicPicker(){
   hits.replaceChildren();track=null;a.src=r.previewUrl;const name=r.trackName+" · "+r.artistName;
   const bar=el("input",{type:"range",min:0,max:25,value:0,ariaLabel:"Mulai lagu dari"}),info=el("small",{textContent:"Mulai detik 0"});
   const play=()=>{a.currentTime=+bar.value;a.play().catch(()=>{})};
-  bar.oninput=()=>info.textContent="Mulai detik "+bar.value;bar.onchange=play;
+  const set=()=>track={p:r.previewUrl+"#t="+bar.value,u:r.trackViewUrl,n:r.trackName,a:r.artistName};set();
+  bar.oninput=()=>{info.textContent="Mulai detik "+bar.value;set()};bar.onchange=play;
   const done=()=>{stop();const at=+bar.value;track={p:r.previewUrl+"#t="+at,u:r.trackViewUrl,n:r.trackName,a:r.artistName};
    chosen.replaceChildren(el("div",{className:"picked"},"✓ "+name+" · detik "+at,btn("Ubah",()=>pick(r)),btn("✕",clear)))};
   chosen.replaceChildren(el("b",{textContent:name}),bar,info,el("div",{className:"music"},btn("▶ Dengar",play),btn("⏸ Jeda",stop),btn("✓ Pakai lagu ini",done,{className:"pri"}),btn("Batal",clear)));
