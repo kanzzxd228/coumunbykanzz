@@ -586,7 +586,9 @@ function musicPicker(story){
  const au=new Audio();
  function pickAudio(r){
   turn++;hits.replaceChildren();au.src=r.previewUrl;const name=r.trackName+" · "+r.artistName,info=el("small",{});let from=0,to=30;
-  const play=()=>{au.currentTime=from;au.play().catch(()=>{})};
+  const play=()=>{au.muted=false;au.volume=1;au.controls=true;au.style.cssText="width:100%;height:36px";queueMicrotask(()=>{if(!au.isConnected)chosen.append(au)});
+   const go=()=>{au.currentTime=from;au.play().catch(e=>{if(e.name==="NotAllowedError")info.textContent="Tekan ▶ Dengar untuk memutar"})};
+   if(au.readyState)go();else{info.textContent="Memuat lagu…";au.onloadedmetadata=()=>{au.onloadedmetadata=null;info.textContent="Klip siap: "+mmss(from)+" sampai "+mmss(to);go()};au.play().catch(()=>{})}};
   au.ontimeupdate=()=>{if(au.currentTime>=to)au.currentTime=from};au.onended=play;
   const change=(a,b,done)=>{from=a;to=b;track={p:r.previewUrl+"#t="+a+","+b,u:r.trackViewUrl,n:r.trackName,a:r.artistName};info.textContent="Detik "+a+" sampai "+b;if(done)play()};
   chosen.replaceChildren(el("b",{textContent:name}),trimmer(30,story?10:5,30,change),info,el("div",{className:"music"},
@@ -595,7 +597,9 @@ function musicPicker(story){
  function pickFull(r){
   turn++;hits.replaceChildren();const url="https://api.audius.co/v1/tracks/"+encodeURIComponent(r.id)+"/stream?app_name=coumun",name=r.title+" · "+r.user.name,info=el("small",{});let from=0,to=30;
   au.src=url;au.onerror=()=>info.textContent="Lagu ini tidak bisa diputar, pilih yang lain";
-  const play=()=>{au.currentTime=from;au.play().catch(()=>{})};
+  const play=()=>{au.muted=false;au.volume=1;au.controls=true;au.style.cssText="width:100%;height:36px";queueMicrotask(()=>{if(!au.isConnected)chosen.append(au)});
+   const go=()=>{au.currentTime=from;au.play().catch(e=>{if(e.name==="NotAllowedError")info.textContent="Tekan ▶ Dengar untuk memutar"})};
+   if(au.readyState)go();else{info.textContent="Memuat lagu…";au.onloadedmetadata=()=>{au.onloadedmetadata=null;info.textContent="Klip siap: "+mmss(from)+" sampai "+mmss(to);go()};au.play().catch(()=>{})}};
   au.ontimeupdate=()=>{if(au.currentTime>=to)au.currentTime=from};au.onended=play;
   const change=(a,b,done)=>{from=a;to=b;track={p:url+"#t="+a+","+b,u:"https://audius.co"+r.permalink,n:r.title,a:r.user.name};info.textContent=mmss(a)+" sampai "+mmss(b)+" ("+(b-a)+" detik)";if(done)play()};
   const bar=trimmer(Math.floor(r.duration),story?10:1,story?30:Math.floor(r.duration),change);
