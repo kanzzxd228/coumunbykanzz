@@ -144,6 +144,7 @@ img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.pl
 .pop{position:fixed;inset:0;z-index:7;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .card{width:100%;max-width:380px;max-height:90vh;overflow:auto;background:#181818;border:1px solid #333;border-radius:22px;padding:18px;text-align:center}.card>button,.card>select{width:100%;margin-top:8px;font:inherit;padding:10px;border-radius:12px;background:#222;color:#fff}
 .card>img{max-width:100%;max-height:60vh;border-radius:14px}.card label{display:flex;gap:8px;text-align:left;padding:4px}.card label input{width:auto}
+.music{display:flex;gap:8px;align-items:center;font-size:12px;margin:8px 0;text-align:left}.music input[type=file]{flex:1;min-width:0}.music input[type=number]{width:64px;padding:4px}.card video{max-width:100%;max-height:55vh;border-radius:14px}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -155,7 +156,7 @@ img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.pl
 <section id="home">
  <div id="stories"></div><div id="sbar"></div><input type="file" id="sfile" accept="image/*" hidden>
  <div id="composer"><div class="row"><img class="av" id="cava" alt=""><b id="cnick"></b></div><textarea id="text" maxlength="1000" placeholder="Apa yang baru?"></textarea>
- <div class="row"><label class="file">Galeri<input type="file" id="photo" accept="image/*"></label><label class="file">Kamera<input type="file" id="cam" accept="image/*" capture="environment"></label><small class="grow" id="picked"></small><button class="pri" id="send">Posting</button></div></div>
+ <div class="row"><label class="file">Galeri<input type="file" id="photo" accept="image/*,video/*"></label><label class="file">Kamera<input type="file" id="cam" accept="image/*,video/*" capture="environment"></label><small class="grow" id="picked"></small><button class="pri" id="send">Posting</button></div></div>
  <div id="feed"></div>
 </section>
 <section id="friends" hidden><div id="orders"></div><input id="search" placeholder="Cari teman pakai nickname"><h3>Grup</h3><div class="row"><input id="gname" maxlength="30" placeholder="Nama grup baru"><button id="gmake">Buat</button></div><div id="glist"></div><h3>Mengikuti & pengikut</h3><div id="flist"></div><h3>Semua anggota</h3><div id="ulist"></div></section>
@@ -200,7 +201,7 @@ $("go").onclick=async()=>{try{
  newName=$("uname").value.trim();if(!newName)return alert("Isi nama dulu");
  await createUserWithEmailAndPassword(auth,email,pw);
 }catch(e){fail(e)}};
-$("new").onclick=()=>{show("home");scrollTo(0,0);$("text").focus()};
+$("new").onclick=()=>{show("home");scrollTo(0,0);$("cam").click()};
 $("out").onclick=async()=>{await signOut(auth);location.reload()};
 document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));
 function show(v){document.body.classList.toggle("inchat",v==="chat");if(v==="chat")scrollTo(0,0);
@@ -280,19 +281,22 @@ function makeCard(id,p){
  const time=el("small",{textContent:ago(p.t)});time.dataset.t=p.t?.toMillis()||Date.now();
  const body=el("div",{},el("div",{className:"row"},tag(p.uid),time,del(doc(db,"posts",id),p.uid===me.uid,p.text)),el("p",{textContent:p.text}));
  if(p.img)body.append(el("img",{className:"pic",src:p.img,alt:"Foto postingan"}));
+ if(p.video)body.append(videoEl(p.video,p.music));else if(p.music?.startsWith("data:"))body.append(el("small",{textContent:"🎵 Lagu"}),voice({data:p.music,d:15}));
  body.append(el("div",{className:"act"},like,el("button",{ariaLabel:"Komentar",onclick:()=>box.hidden=!box.hidden},icon("M4 12a8 8 0 114 7l-4 1 1-4z"),ccount)),box);
  const node=el("article",{},pic(p.uid),body);node.dataset.u=p.uid;node.hidden=fr[pid(p.uid)]?.status==="blocked";
  return{node,like,count};
 }
 function shrink(file,max=900){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=el("canvas",{width:i.width*k,height:i.height*k});c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};i.onerror=()=>no(Error("Foto tidak bisa dibaca"));i.src=URL.createObjectURL(file)})}
+const postSong=musicPicker();$("picked").parentElement.after(postSong.node);
 $("send").onclick=async()=>{try{
  const text=$("text").value.trim(),f=$("photo").files[0]||$("cam").files[0];if(!text&&!f)return;
  $("send").disabled=true;
- await addDoc(collection(db,"posts"),{uid:me.uid,text,img:f?await shrink(f):"",likes:[],t:serverTimestamp()});
- $("text").value="";$("photo").value=$("cam").value="";$("picked").textContent="";
+ const songJob=postSong.make(),shot=f?await visual(f):{img:""},data=fits({...shot,music:await songJob});
+ await addDoc(collection(db,"posts"),{uid:me.uid,text,...data,likes:[],t:serverTimestamp()});
+ $("text").value="";$("photo").value=$("cam").value="";$("picked").textContent="";postSong.clear();
 }catch(e){fail(e)}$("send").disabled=false};
 
-$("photo").onchange=$("cam").onchange=e=>{$("picked").textContent=e.target.files[0]?"1 foto dipilih":""};
+$("photo").onchange=$("cam").onchange=e=>{$("picked").textContent=e.target.files[0]?"1 file dipilih":""};
 const save=data=>updateDoc(doc(db,"users",me.uid),data).catch(fail);
 function cropper(file,w,h){return new Promise((ok,no)=>{
  const img=new Image(),cv=$("ccv"),g=cv.getContext("2d");let x=0,y=0,k=1,last;
@@ -363,6 +367,7 @@ function voice(m){
 }
 function postRow(p){
  const body=el("div",{},tag(p.uid),el("small",{textContent:" "+ago(p.t)}),el("p",{textContent:p.text||""}));
+ if(p.video)body.append(videoEl(p.video,p.music));else if(p.music?.startsWith("data:"))body.append(voice({data:p.music,d:15}));
  const m=p.media||(p.img?{type:"image",data:p.img}:null);
  if(m&&String(m.data).startsWith("data:")){
   if(m.type==="image")body.append(el("img",{className:"pic",src:m.data,alt:"Foto"}));
@@ -502,6 +507,29 @@ $("back").onclick=()=>show("friends");
 // ---------- C+ dan Story ----------
 const PLANS=[["1 bulan",30,"Rp25.000"],["1 tahun",365,"Rp250.000"],["Prem selamanya",0,"Rp500.000"]];
 const button=(textContent,onclick)=>el("button",{textContent,onclick});
+function musicPicker(){
+ const file=el("input",{type:"file",accept:"audio/*"}),at=el("input",{type:"number",min:0,value:0,title:"Mulai dari detik ke"});
+ return{node:el("div",{className:"music"},"🎵",file,"detik",at),clear:()=>{file.value="";at.value=0},
+  make:()=>file.files[0]?clip(file.files[0],+at.value||0):Promise.resolve("")};
+}
+async function clip(file,start){
+ const ctx=new AudioContext();
+ try{
+  await ctx.resume();const buf=await ctx.decodeAudioData(await file.arrayBuffer()),src=ctx.createBufferSource(),out=ctx.createMediaStreamDestination();
+  const from=Math.min(Math.max(0,start),Math.max(0,buf.duration-1)),rec=new MediaRecorder(out.stream,{audioBitsPerSecond:32000}),parts=[];
+  src.buffer=buf;src.connect(out);rec.ondataavailable=e=>parts.push(e.data);
+  const done=new Promise(ok=>rec.onstop=ok);src.onended=()=>rec.stop();rec.start();src.start(0,from,15);await done;
+  return await readData(new Blob(parts,{type:rec.mimeType}));
+ }finally{ctx.close()}
+}
+async function visual(f){
+ if(!f.type.startsWith("video"))return{img:await shrink(f)};
+ if(f.size>600000)throw Error("Video terlalu besar (maks 600 KB, beberapa detik saja)");
+ return{img:"",video:await readData(f)};
+}
+const fits=d=>{if((d.img||"").length+(d.video||"").length+(d.music||"").length>950000)throw Error("Foto atau video plus lagu terlalu besar");return d};
+const videoEl=(src,song)=>{const v=el("video",{src:src.startsWith("data:")?src:"",controls:true,playsInline:true,muted:!!song});
+ if(song){const a=new Audio(song);a.loop=true;v.onplay=()=>a.play();v.onpause=v.onended=()=>a.pause()}return v};
 function popup(...kids){const card=el("div",{className:"card"},...kids),box=el("div",{className:"pop"},card);document.body.append(box);return box}
 async function buy(plan,box){
  try{
@@ -536,22 +564,28 @@ function drawStories(){
 }
 function showStory(list,i){
  const x=list[i];if(!x)return;
- const box=popup(el("b",{textContent:nm(x.uid)+" · "+ago(x.t)}),el("br"),el("img",{src:x.img.startsWith("data:")?x.img:"",alt:"Story"}));
- const next=()=>{box.remove();showStory(list,i+1)};
- box.firstChild.append(button(i+1<list.length?"Lanjut":"Tutup",next),...(x.uid===me.uid||boss?[button("Hapus story",()=>confirm("Hapus story?")&&deleteDoc(x.ref).then(()=>box.remove()).catch(fail))]:[]));
+ const box=popup(el("b",{textContent:nm(x.uid)+" · "+ago(x.t)}),el("br"),x.video?videoEl(x.video,x.music):el("img",{src:x.img.startsWith("data:")?x.img:"",alt:"Story"}));
+ const song=!x.video&&x.music?.startsWith("data:")?new Audio(x.music):null;
+ if(song){song.loop=true;song.play().catch(()=>{});box.firstChild.append(button("🎵 Putar / jeda lagu",()=>song.paused?song.play():song.pause()))}
+ const stop=()=>{song?.pause();box.querySelector("video")?.pause()};box.querySelector("video")?.play().catch(()=>{});
+ const next=()=>{stop();box.remove();showStory(list,i+1)};
+ box.firstChild.append(button(i+1<list.length?"Lanjut":"Tutup",next),...(x.uid===me.uid||boss?[button("Hapus story",()=>confirm("Hapus story?")&&deleteDoc(x.ref).then(()=>{stop();box.remove()}).catch(fail))]:[]));
 }
 $("sfile").onchange=async e=>{
  const f=e.target.files[0];e.target.value="";if(!f)return;
  try{
-  const img=await shrink(f),who=el("select",{},...[["all","Semua orang"],["friends","Hanya teman"],["pick","Privat: pilih orang"]].map(([value,textContent])=>el("option",{value,textContent})));
+  const shot=await visual(f),song=musicPicker(),who=el("select",{},...[["all","Semua orang"],["friends","Hanya teman"],["pick","Privat: pilih orang"]].map(([value,textContent])=>el("option",{value,textContent})));
   const list=el("div",{hidden:true},...friendIds().map(u=>el("label",{},el("input",{type:"checkbox",value:u}),nm(u))));
   who.onchange=()=>list.hidden=who.value!=="pick";
-  const box=popup(el("img",{src:img,alt:""}),who,list);
-  box.firstChild.append(button("Bagikan",async()=>{
+  const box=popup(shot.video?videoEl(shot.video):el("img",{src:shot.img,alt:""}),song.node,who,list);
+  box.firstChild.append(button("Bagikan",async e=>{const btn=e.target;
    const picked=[...list.querySelectorAll("input:checked")].map(c=>c.value);
    if(who.value==="pick"&&!picked.length)return alert("Pilih minimal satu teman");
    const aud=who.value==="all"?["all",me.uid]:[me.uid,...(who.value==="friends"?friendIds():picked)];
-   box.remove();await addDoc(collection(db,"stories"),{uid:me.uid,img,aud,t:serverTimestamp()}).catch(fail);
+   btn.disabled=true;btn.textContent="Memproses lagu…";
+   try{const music=await song.make();if(!box.isConnected)return;const data=fits({...shot,music});box.remove();
+    await addDoc(collection(db,"stories"),{uid:me.uid,...data,aud,t:serverTimestamp()})}
+   catch(x){btn.disabled=false;btn.textContent="Bagikan";fail(x)}
   }),button("Batal",()=>box.remove()));
  }catch(x){fail(x)}
 };
