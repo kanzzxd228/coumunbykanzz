@@ -134,6 +134,11 @@ body.inchat #msgs{flex:1;height:auto;min-height:0}#gpanel{max-height:35vh;overfl
 .dots summary{list-style:none;cursor:pointer;padding:0 8px;font-size:18px;opacity:.7}.dots summary::-webkit-details-marker{display:none}
 .dots>div{display:flex;flex-direction:column;background:#222;color:#fff;border:1px solid #333;border-radius:12px;padding:4px;min-width:130px}
 .dots>div button{border:0;text-align:left;font-size:13px;opacity:1}
+.plus{background:linear-gradient(90deg,#fde68a,#f472b6,#a78bfa,#67e8f9,#fde68a);background-size:300%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4s linear infinite!important}
+.plus::after{-webkit-text-fill-color:#fff}@keyframes shine{to{background-position:300%}}
+img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.plusring{padding:3px;background:conic-gradient(#fde68a,#f472b6,#a78bfa,#67e8f9,#fde68a)!important;box-shadow:0 0 14px #a78bfa99;-webkit-text-fill-color:initial;animation:glow 2s ease-in-out infinite alternate!important}
+@keyframes glow{to{box-shadow:0 0 22px #f472b6cc}}
+.bio{white-space:pre-wrap;overflow-wrap:anywhere}.biolink{display:block;color:#7dd3fc;margin-bottom:8px;overflow-wrap:anywhere}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -149,7 +154,7 @@ body.inchat #msgs{flex:1;height:auto;min-height:0}#gpanel{max-height:35vh;overfl
  <div id="feed"></div>
 </section>
 <section id="friends" hidden><input id="search" placeholder="Cari teman pakai nickname"><h3>Grup</h3><div class="row"><input id="gname" maxlength="30" placeholder="Nama grup baru"><button id="gmake">Buat</button></div><div id="glist"></div><h3>Mengikuti & pengikut</h3><div id="flist"></div><h3>Semua anggota</h3><div id="ulist"></div></section>
-<section id="me" hidden><div id="banner"></div><img id="mava" alt=""><h3 id="mname"></h3><p id="mstat"></p>
+<section id="me" hidden><div id="banner"></div><img id="mava" alt=""><h3 id="mname"></h3><p class="bio" id="mbio"></p><a class="biolink" id="mlink" target="_blank" rel="noopener nofollow"></a><textarea id="ebio" maxlength="160" placeholder="Bio"></textarea><div class="row"><input id="elink" type="url" maxlength="200" placeholder="https://link-kamu"><button id="sbio">Simpan bio</button></div><small id="cinfo"></small><p id="mstat"></p>
 <div class="row"><label class="file grow">Ganti foto<input type="file" id="upava" accept="image/*"></label><label class="file grow">Ganti banner<input type="file" id="upban" accept="image/*"></label></div>
 <div class="row"><input id="rename" maxlength="30" placeholder="Nickname baru"><button id="saven">Simpan</button></div><button id="out">Log out</button><div id="grid"></div></section>
 <section id="notif" hidden><h3>Notifikasi</h3><button id="allow">Aktifkan notifikasi browser</button><div id="nlist"></div></section>
@@ -162,7 +167,7 @@ body.inchat #msgs{flex:1;height:auto;min-height:0}#gpanel{max-height:35vh;overfl
 </main>
 <nav><button data-v="home" class="on" aria-label="Beranda"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg></button><button data-v="room" aria-label="Free Room"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 114 7l-4 1 1-4z"/></svg></button><button id="new" aria-label="Posting baru"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-v="friends" aria-label="Teman"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/></svg></button><button data-v="me" aria-label="Profil"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-6 15-6 16 0"/></svg></button></nav>
 </div>
-<div id="view" hidden><div><div class="row"><button id="vclose">Kembali</button></div><div id="vban"></div><img class="big" id="vava" alt=""><h3 id="vname"></h3><div class="row" id="vact" style="justify-content:center"></div><div id="vgrid"></div></div></div>
+<div id="view" hidden><div><div class="row"><button id="vclose">Kembali</button></div><div id="vban"></div><img class="big" id="vava" alt=""><h3 id="vname"></h3><p class="bio" id="vbio"></p><a class="biolink" id="vlink" target="_blank" rel="noopener nofollow"></a><div class="row" id="vact" style="justify-content:center"></div><div id="vgrid"></div></div></div>
 <div id="crop" hidden><p>Geser foto, atur zoom</p><canvas id="ccv"></canvas><input type="range" id="zoom" min="1" max="4" step="0.01"><div class="row" style="justify-content:center"><button id="ccancel">Batal</button><button class="pri" id="cok">Pakai</button></div></div>
 <div id="call" hidden><div id="cstat"></div><div class="tiles" id="tiles"></div>
 <button id="sound" hidden>Aktifkan suara</button>
@@ -200,15 +205,27 @@ function show(v){document.body.classList.toggle("inchat",v==="chat");if(v==="cha
 const pid=u=>[me.uid,u].sort().join("_");
 const ava=uid=>users[uid]?.photo||"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#333"/><text x="20" y="27" font-size="20" fill="#fff" text-anchor="middle">${(users[uid]?.name||"?")[0].replace(/[<&]/,"?")}</text></svg>`);
 const nm=uid=>users[uid]?.name||"Anggota";
-const pic=uid=>{const i=el("img",{className:"av",src:ava(uid),alt:"",referrerPolicy:"no-referrer"});i.dataset.a=uid;return i};
-const tag=uid=>{const b=el("b",{className:"grow",textContent:nm(uid)});b.dataset.n=uid;b.classList.toggle("ver",verified.has(uid));return b};
+let plus={};
+const isPlus=u=>u in plus&&(plus[u]===0||plus[u]>Date.now());
+function showBio(x,uid){
+ const u=users[uid]||{},a=$(x+"link"),ok=isPlus(uid)&&String(u.link||"").startsWith("https://");
+ $(x+"bio").textContent=u.bio||"";a.textContent=ok?u.link:"";if(ok)a.href=u.link;else a.removeAttribute("href");
+ $(x+"name").classList.toggle("plus",isPlus(uid));$(x+"ava").classList.toggle("plusring",isPlus(uid));
+}
+const pic=uid=>{const i=el("img",{className:"av",src:ava(uid),alt:"",referrerPolicy:"no-referrer"});i.dataset.a=uid;i.classList.toggle("plus",isPlus(uid));return i};
+const tag=uid=>{const b=el("b",{className:"grow",textContent:nm(uid)});b.dataset.n=uid;b.classList.toggle("ver",verified.has(uid));b.classList.toggle("plus",isPlus(uid));return b};
 const head=(uid,...extra)=>el("div",{className:"row"},pic(uid),tag(uid),...extra);
 const icon=d=>{const t=el("span");t.innerHTML=`<svg viewBox="0 0 24 24"><path d="${d}"/></svg> `;return t};
 function refresh(){
  document.querySelectorAll("[data-a]").forEach(i=>i.src=ava(i.dataset.a));
- document.querySelectorAll("[data-n]").forEach(b=>{b.textContent=nm(b.dataset.n);b.classList.toggle("ver",verified.has(b.dataset.n))});
+ document.querySelectorAll("[data-n]").forEach(b=>{b.textContent=nm(b.dataset.n);b.classList.toggle("ver",verified.has(b.dataset.n));b.classList.toggle("plus",isPlus(b.dataset.n))});
+ document.querySelectorAll("img[data-a]").forEach(i=>i.classList.toggle("plus",isPlus(i.dataset.a)));
  $("cava").src=$("mava").src=ava(me.uid);$("cnick").textContent=$("mname").textContent=nm(me.uid);
  for(const i of ["cnick","mname"])$(i).classList.toggle("ver",verified.has(me.uid));
+ showBio("m",me.uid);$("cnick").classList.toggle("plus",isPlus(me.uid));
+ const on=isPlus(me.uid);$("elink").disabled=!on;
+ $("cinfo").textContent=on?"C+ aktif"+(plus[me.uid]?" sampai "+new Date(plus[me.uid]).toLocaleDateString("id-ID"):" selamanya"):"Link bio, efek nama, dan bingkai khusus C+. Rp25.000/bulan, Rp250.000/tahun, Prem Rp500.000. Hubungi admin.";
+ if(document.activeElement!==$("ebio")&&document.activeElement!==$("elink")){$("ebio").value=users[me.uid]?.bio||"";$("elink").value=users[me.uid]?.link||""}
  $("banner").style.backgroundImage=users[me.uid]?.banner?`url("${encodeURI(users[me.uid].banner)}")`:"";
 }
 
@@ -227,8 +244,12 @@ onAuthStateChanged(auth,async u=>{
  onSnapshot(collection(db,"users"),s=>{s.forEach(d=>users[d.id]=d.data());drawFriends();refresh();if(!subs.length)startFeed()},fail);
  onSnapshot(query(collection(db,"friendships"),where("users","array-contains",u.uid)),s=>{fr={};s.forEach(d=>fr[d.id]=d.data());drawFriends()},fail);
  listenCalls();listenGroups();listenNotifs();
+ onSnapshot(collection(db,"plus"),s=>{plus={};s.forEach(d=>plus[d.id]=d.data().until);refresh();drawView()},fail);
+ $("sbio").onclick=()=>{const link=$("elink").value.trim(),data={bio:$("ebio").value.trim()};
+  if(isPlus(me.uid)){if(link&&!link.startsWith("https://"))return alert("Link harus diawali https://");data.link=link}
+  updateDoc(doc(db,"users",me.uid),data).then(()=>alert("Bio disimpan")).catch(fail)};
  onSnapshot(collection(db,"verified"),s=>{verified=new Set(s.docs.map(d=>d.id));refresh();drawView()},fail);
- setDoc(doc(db,"verified",u.uid),{}).then(()=>{boss=true;document.body.classList.add("boss");drawView()}).catch(()=>{});
+ setDoc(doc(db,"verified",u.uid),{}).then(()=>{boss=true;document.body.classList.add("boss");setDoc(doc(db,"plus",u.uid),{until:0}).catch(console.error);drawView()}).catch(()=>{});
 });
 
 // ---------- Feed ----------
@@ -378,7 +399,7 @@ function follow(uid){
 }
 function drawView(){
  if(!viewing)return;const u=users[viewing]||{};
- $("vava").src=ava(viewing);$("vname").textContent=nm(viewing);$("vname").classList.toggle("ver",verified.has(viewing));
+ $("vava").src=ava(viewing);$("vname").textContent=nm(viewing);$("vname").classList.toggle("ver",verified.has(viewing));showBio("v",viewing);
  $("vban").style.backgroundImage=u.banner?`url("${encodeURI(u.banner)}")`:"";
  const u2=viewing,mark=doc(db,"verified",u2);
  if(u2===me.uid)return $("vact").replaceChildren();
@@ -392,6 +413,8 @@ function drawView(){
   items.push(btn("Salin nama",()=>navigator.clipboard.writeText(nm(u2)).catch(fail)));
   items.push(btn("Blokir",()=>{if(confirm("Blokir "+nm(u2)+"?"))setDoc(doc(db,"friendships",pid(u2)),{users:pid(u2).split("_"),from:me.uid,status:"blocked"}).catch(fail)}));
  }
+ if(boss){const pl=doc(db,"plus",u2),give=days=>days&&plus[u2]===0?alert("Akun ini sudah C+ Prem"):confirm("Pembayaran sudah diterima?")&&setDoc(pl,{until:days?Math.max(Date.now(),plus[u2]||0)+days*864e5:0}).catch(fail);
+  items.push(btn("C+ 1 bulan",()=>give(30)),btn("C+ 1 tahun",()=>give(365)),btn("C+ Prem selamanya",()=>give(0)),btn("Cabut C+",()=>confirm("Cabut C+?")&&deleteDoc(pl).catch(fail)))}
  if(boss)items.push(btn(verified.has(u2)?"Cabut centang":"Beri centang biru",()=>(verified.has(u2)?deleteDoc(mark):setDoc(mark,{})).catch(fail)),btn("Blokir dari Coumun",()=>confirm("Blokir akun ini dari Coumun?")&&setDoc(doc(db,"banned",u2),{}).catch(fail)),btn("Buka banned",()=>deleteDoc(doc(db,"banned",u2)).catch(fail)));
  $("vact").replaceChildren(box,...(items.length?[more]:[]),...(menuOpen&&items.length?[el("div",{id:"vmenu"},...items)]:[]));
 }
@@ -401,7 +424,7 @@ function openProfile(uid){
 }
 function closeView(){viewSub?.();viewing=null;$("view").hidden=true}
 $("vclose").onclick=closeView;
-const iconFor=t=>t==="Lainnya"?"more":/Senyap|Bunyikan/.test(t)?"mute":/^Bersihkan/.test(t)?"clear":/^Salin/.test(t)?"copy":/^Ikuti/.test(t)?"add":/^(Berhenti|Batal)/.test(t)?"un":/^Chat/.test(t)?"chat":/centang/.test(t)?"ok":"block";
+const iconFor=t=>/C\+/.test(t)?"ok":t==="Lainnya"?"more":/Senyap|Bunyikan/.test(t)?"mute":/^Bersihkan/.test(t)?"clear":/^Salin/.test(t)?"copy":/^Ikuti/.test(t)?"add":/^(Berhenti|Batal)/.test(t)?"un":/^Chat/.test(t)?"chat":/centang/.test(t)?"ok":"block";
 new MutationObserver(()=>$("vact").querySelectorAll("button").forEach(b=>{b.dataset.i=iconFor(b.textContent);b.title=b.ariaLabel=b.textContent})).observe($("vact"),{childList:true,subtree:true,characterData:true});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a],[data-n]");if(t&&!t.closest("#stories"))openProfile(t.dataset.a||t.dataset.n)});
 $("search").oninput=()=>drawFriends();
