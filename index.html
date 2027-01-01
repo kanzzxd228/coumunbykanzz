@@ -387,7 +387,7 @@ function igSong(body,p){
  const spk=el("span",{className:"spk",textContent:"🔇",role:"button",ariaLabel:"Suara"}),box=el("div",{className:"igp"});
  img.replaceWith(box);box.append(img,el("span",{className:"lbl",textContent:"🎵 "+(t?t.n+" · "+t.a:"Lagu")}),spk);
  box.ig={a,spk};box.onclick=()=>{soundOn=!(soundOn&&!a.paused);igPlay(box.ig)};igWatch.observe(box);
- if(t)box.after(el("small",{},el("a",{href:t.u,target:"_blank",rel:"noopener",textContent:"Apple Music",style:"color:#888"})));
+ if(t)box.after(el("small",{},el("a",{href:t.u,target:"_blank",rel:"noopener",textContent:srcName(t),style:"color:#888"})));
 }
 function clipAudio(src){
  const m=src.startsWith("https:")&&src.match(/#t=(\d+)(?:,(\d+))?/),from=m?+m[1]:0,to=m&&m[2]?+m[2]:0,a=new Audio(m?src.split("#")[0]:src);
@@ -541,8 +541,10 @@ const spotId=v=>(String(v).match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/
 const spotEl=id=>el("iframe",{className:"spot",src:"https://open.spotify.com/embed/track/"+id,allow:"autoplay; encrypted-media",loading:"lazy",title:"Lagu Spotify"});
 const apple=u=>/^https:\/\/[a-z0-9.-]+\.apple\.com\//i.test(u||"");
 const YT_KEY="AIzaSyBgO8Qk4cmkSW6vr6lsVNy4QXbOM3W55qo";
+const audius=u=>/^https:\/\/(api\.)?audius\.co\//.test(u||"");
+const srcName=t=>audius(t.u)?"Audius":"Apple Music";
 const ytId=v=>/^[\w-]{11}$/.test(v||"");
-const okTrack=t=>t&&(t.yt?ytId(t.yt):apple(t.p)&&apple(t.u));
+const okTrack=t=>t&&(t.yt?ytId(t.yt):apple(t.p)&&apple(t.u)||audius(t.p)&&audius(t.u));
 const ytFrame=(id,start,auto,end)=>el("iframe",{src:`https://www.youtube.com/embed/${id}?start=${Math.floor(+start||0)}${+end>0?"&end="+Math.floor(+end):""}&playsinline=1&rel=0${auto?"&autoplay=1":""}`,allow:"autoplay; encrypted-media; picture-in-picture",referrerPolicy:"strict-origin-when-cross-origin",title:"Lagu dari YouTube"});
 async function yt(path,params){
  const r=await fetch(`https://www.googleapis.com/youtube/v3/${path}?`+new URLSearchParams({...params,key:YT_KEY})),d=await r.json();
@@ -552,7 +554,7 @@ async function yt(path,params){
 const plain=t=>new DOMParser().parseFromString(t,"text/html").body.textContent;
 function trackEl(t,auto){
  if(t.yt)return el("div",{className:"trk"},el("b",{textContent:"🎵 "+t.n}),ytFrame(t.yt,t.s,auto,t.e));
- return el("div",{className:"trk"},el("b",{textContent:"🎵 "+t.n+" · "+t.a}),el("a",{href:t.u,target:"_blank",rel:"noopener",textContent:"Buka di Apple Music"}),el("audio",{src:t.p,controls:true,preload:"none"}),el("small",{textContent:"Cuplikan dari iTunes"}));
+ return el("div",{className:"trk"},el("b",{textContent:"🎵 "+t.n+" · "+t.a}),el("a",{href:t.u,target:"_blank",rel:"noopener",textContent:"Buka di "+srcName(t)}),el("audio",{src:t.p,controls:true,preload:"none"}),el("small",{textContent:audius(t.u)?"Dari Audius":"Cuplikan dari iTunes"}));
 }
 function itunes(term){return new Promise((ok,no)=>{
  const name="it"+Date.now(),tag=el("script"),done=()=>{clearTimeout(timer);delete window[name];tag.remove()},bad=()=>{done();no(Error("Pencarian lagu gagal, coba lagi"))},timer=setTimeout(bad,10000);
@@ -573,7 +575,7 @@ function trimmer(dur,lo,hi,change){
 }
 function musicPicker(story){
  const q=el("input",{type:"search",placeholder:"Cari judul atau penyanyi"}),hits=el("div",{className:"hits"}),chosen=el("div",{style:"flex:1 1 100%"});let track=null,turn=0;
- const src=el("select",{ariaLabel:"Jenis lagu",style:"flex:1 1 100%"},el("option",{value:"audio",textContent:"Audio, nempel di foto (cuplikan maks 30 detik)"}),el("option",{value:"yt",textContent:"YouTube, lagu penuh (tampil video)"}));
+ const src=el("select",{ariaLabel:"Jenis lagu",style:"flex:1 1 100%"},el("option",{value:"audius",textContent:"Audius, lagu penuh, audio saja"}),el("option",{value:"audio",textContent:"Audio, nempel di foto (cuplikan maks 30 detik)"}),el("option",{value:"yt",textContent:"YouTube, lagu penuh (tampil video)"}));
  const au=new Audio();
  function pickAudio(r){
   turn++;hits.replaceChildren();au.src=r.previewUrl;const name=r.trackName+" · "+r.artistName,info=el("small",{});let from=0,to=30;
@@ -582,6 +584,16 @@ function musicPicker(story){
   const change=(a,b,done)=>{from=a;to=b;track={p:r.previewUrl+"#t="+a+","+b,u:r.trackViewUrl,n:r.trackName,a:r.artistName};info.textContent="Detik "+a+" sampai "+b;if(done)play()};
   chosen.replaceChildren(el("b",{textContent:name}),trimmer(30,story?10:5,30,change),info,el("div",{className:"music"},
    btn("✓ Pakai klip ini",()=>{au.pause();chosen.replaceChildren(el("div",{className:"picked"},"✓ "+name+" · "+from+"–"+to+" dtk",btn("Ubah",()=>pickAudio(r)),btn("✕",clear)))},{className:"pri"}),btn("⏸ Jeda",()=>au.pause()),btn("Batal",clear)));
+ }
+ function pickFull(r){
+  turn++;hits.replaceChildren();const url="https://api.audius.co/v1/tracks/"+encodeURIComponent(r.id)+"/stream?app_name=coumun",name=r.title+" · "+r.user.name,info=el("small",{});let from=0,to=30;
+  au.src=url;au.onerror=()=>info.textContent="Lagu ini tidak bisa diputar, pilih yang lain";
+  const play=()=>{au.currentTime=from;au.play().catch(()=>{})};
+  au.ontimeupdate=()=>{if(au.currentTime>=to)au.currentTime=from};au.onended=play;
+  const change=(a,b,done)=>{from=a;to=b;track={p:url+"#t="+a+","+b,u:"https://audius.co"+r.permalink,n:r.title,a:r.user.name};info.textContent=mmss(a)+" sampai "+mmss(b)+" ("+(b-a)+" detik)";if(done)play()};
+  const bar=trimmer(Math.floor(r.duration),story?10:1,story?30:Math.floor(r.duration),change);
+  chosen.replaceChildren(el("b",{textContent:name}),bar,info,el("div",{className:"music"},
+   btn("✓ Pakai klip ini",()=>{au.pause();chosen.replaceChildren(el("div",{className:"picked"},"✓ "+name+" · "+mmss(from)+"–"+mmss(to),btn("Ubah",()=>pickFull(r)),btn("✕",clear)))},{className:"pri"}),btn("▶ Dengar",play),btn("⏸ Jeda",()=>au.pause()),btn("Batal",clear)));
  }
  src.onchange=()=>clear();
  const clear=()=>{au.pause();turn++;track=null;q.value="";hits.replaceChildren();chosen.replaceChildren()};
@@ -598,6 +610,10 @@ function musicPicker(story){
   }catch(e){chosen.textContent=e.message}
  }
  const search=async()=>{const term=q.value.trim();if(!term)return;hits.textContent="Mencari…";
+  if(src.value==="audius"){try{const res=await fetch("https://api.audius.co/v1/tracks/search?app_name=coumun&query="+encodeURIComponent(term));if(!res.ok)throw Error("Pencarian lagu gagal, coba lagi");
+    const found=((await res.json()).data||[]).filter(r=>r.is_streamable!==false).slice(0,10);
+    hits.replaceChildren(...found.map(r=>{const b=btn("",()=>pickFull(r));b.append(el("img",{src:r.artwork?.["150x150"]||"",alt:"",width:40,height:40}),r.title+" · "+r.user.name);return b}));
+    if(!found.length)hits.textContent="Lagu tidak ditemukan"}catch(e){hits.textContent=e.message}return}
   if(src.value==="audio"){try{const found=(await itunes(term)).filter(r=>r.previewUrl);
     hits.replaceChildren(...found.map(r=>{const b=btn("",()=>pickAudio(r));b.append(el("img",{src:r.artworkUrl60,alt:"",width:40,height:40}),r.trackName+" · "+r.artistName);return b}));
     if(!found.length)hits.textContent="Lagu tidak ditemukan"}catch(e){hits.textContent=e.message}return}
@@ -664,7 +680,7 @@ function showStory(list,i){
  const src=x.music?.startsWith("data:")?x.music:okTrack(x.track)?x.track.p:"";
  const song=!x.video&&src?clipAudio(src):null;
  if(x.track?.yt){if(okTrack(x.track))box.firstChild.append(trackEl(x.track,true))}
- else if(okTrack(x.track))box.firstChild.append(el("a",{href:x.track.u,target:"_blank",rel:"noopener",textContent:"🎵 "+x.track.n+" · "+x.track.a+" (Apple Music)"}));
+ else if(okTrack(x.track))box.firstChild.append(el("a",{href:x.track.u,target:"_blank",rel:"noopener",textContent:"🎵 "+x.track.n+" · "+x.track.a+" ("+srcName(x.track)+")"}));
  if(song){song.play().catch(()=>{});box.firstChild.append(button("🎵 Putar / jeda lagu",()=>song.paused?song.play():song.pause()))}
  if(spotId("https://open.spotify.com/track/"+x.spot))box.firstChild.append(spotEl(x.spot));
  const stop=()=>{song?.pause();box.querySelector("video")?.pause()};box.querySelector("video")?.play().catch(()=>{});
