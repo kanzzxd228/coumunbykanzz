@@ -88,6 +88,16 @@ nav .on{filter:drop-shadow(0 0 6px #a855f7)}nav #new{background:var(--g);color:#
 #banner,#vban{background-image:var(--g)}#mname,#vname{font-size:22px;margin:8px 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 body:not(.boss) .adm{display:none}#bell{border:0;float:right}#nc{color:#ff3b5c;font-size:14px}
+#call #mic,#call #camoff,#call #flip,#call #answer,#call #hang{width:56px;height:56px;flex:none;border-radius:50%;padding:0;font-size:0;display:inline-flex;align-items:center;justify-content:center}
+#mic::before,#camoff::before,#flip::before,#answer::before,#hang::before{content:"";width:26px;height:26px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#call #mic{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3'/%3E%3C/svg%3E")}
+#call #mic.off{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3M3 3l18 18'/%3E%3C/svg%3E")}
+#call #camoff{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h12v10H3zM15 10l6-3v10l-6-3'/%3E%3C/svg%3E")}
+#call #camoff.off{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h12v10H3zM15 10l6-3v10l-6-3M3 3l18 18'/%3E%3C/svg%3E")}
+#call #flip{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5'/%3E%3C/svg%3E")}
+#call #answer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2'/%3E%3C/svg%3E")}
+#call #hang{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2'/%3E%3C/svg%3E")}
+#call #hang::before{transform:rotate(135deg)}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -120,7 +130,7 @@ body:not(.boss) .adm{display:none}#bell{border:0;float:right}#nc{color:#ff3b5c;f
 <div id="crop" hidden><p>Geser foto, atur zoom</p><canvas id="ccv"></canvas><input type="range" id="zoom" min="1" max="4" step="0.01"><div class="row" style="justify-content:center"><button id="ccancel">Batal</button><button class="pri" id="cok">Pakai</button></div></div>
 <div id="call" hidden><div id="cstat"></div><div class="tiles" id="tiles"></div>
 <button id="sound" hidden>Aktifkan suara</button>
-<div class="row"><button id="answer">Angkat</button><button id="mic">Mute mic</button><button id="camoff">Matikan kamera</button><button id="flip">Putar kamera</button><button id="hang">Tutup</button></div></div>
+<div class="row"><button id="answer" aria-label="Angkat" title="Angkat">Angkat</button><button id="mic" aria-label="Mute mic" title="Mute mic">Mute mic</button><button id="camoff" aria-label="Matikan kamera" title="Matikan kamera">Matikan kamera</button><button id="flip" aria-label="Putar kamera" title="Putar kamera">Putar kamera</button><button id="hang" aria-label="Tutup" title="Tutup">Tutup</button></div></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
