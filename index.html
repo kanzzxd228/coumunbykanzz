@@ -573,7 +573,18 @@ function trimmer(dur,lo,hi,change){
 }
 function musicPicker(story){
  const q=el("input",{type:"search",placeholder:"Cari judul atau penyanyi"}),hits=el("div",{className:"hits"}),chosen=el("div",{style:"flex:1 1 100%"});let track=null,turn=0;
- const clear=()=>{turn++;track=null;q.value="";hits.replaceChildren();chosen.replaceChildren()};
+ const src=el("select",{ariaLabel:"Jenis lagu",style:"flex:1 1 100%"},el("option",{value:"audio",textContent:"Audio, nempel di foto (cuplikan maks 30 detik)"}),el("option",{value:"yt",textContent:"YouTube, lagu penuh (tampil video)"}));
+ const au=new Audio();
+ function pickAudio(r){
+  turn++;hits.replaceChildren();au.src=r.previewUrl;const name=r.trackName+" · "+r.artistName,info=el("small",{});let from=0,to=30;
+  const play=()=>{au.currentTime=from;au.play().catch(()=>{})};
+  au.ontimeupdate=()=>{if(au.currentTime>=to)au.currentTime=from};au.onended=play;
+  const change=(a,b,done)=>{from=a;to=b;track={p:r.previewUrl+"#t="+a+","+b,u:r.trackViewUrl,n:r.trackName,a:r.artistName};info.textContent="Detik "+a+" sampai "+b;if(done)play()};
+  chosen.replaceChildren(el("b",{textContent:name}),trimmer(30,story?10:5,30,change),info,el("div",{className:"music"},
+   btn("✓ Pakai klip ini",()=>{au.pause();chosen.replaceChildren(el("div",{className:"picked"},"✓ "+name+" · "+from+"–"+to+" dtk",btn("Ubah",()=>pickAudio(r)),btn("✕",clear)))},{className:"pri"}),btn("⏸ Jeda",()=>au.pause()),btn("Batal",clear)));
+ }
+ src.onchange=()=>clear();
+ const clear=()=>{au.pause();turn++;track=null;q.value="";hits.replaceChildren();chosen.replaceChildren()};
  const btn=(textContent,onclick,extra={})=>el("button",{type:"button",textContent,onclick,...extra});
  async function pick(id,name){
   const mine=++turn;track=null;hits.replaceChildren();chosen.textContent="Memuat lagu…";
@@ -587,12 +598,15 @@ function musicPicker(story){
   }catch(e){chosen.textContent=e.message}
  }
  const search=async()=>{const term=q.value.trim();if(!term)return;hits.textContent="Mencari…";
+  if(src.value==="audio"){try{const found=(await itunes(term)).filter(r=>r.previewUrl);
+    hits.replaceChildren(...found.map(r=>{const b=btn("",()=>pickAudio(r));b.append(el("img",{src:r.artworkUrl60,alt:"",width:40,height:40}),r.trackName+" · "+r.artistName);return b}));
+    if(!found.length)hits.textContent="Lagu tidak ditemukan"}catch(e){hits.textContent=e.message}return}
   try{const list=await yt("search",{part:"snippet",type:"video",videoCategoryId:"10",videoEmbeddable:"true",safeSearch:"strict",maxResults:8,q:term});
    hits.replaceChildren(...list.map(r=>{const name=plain(r.snippet.title),b=btn("",()=>pick(r.id.videoId,name));b.append(el("img",{src:r.snippet.thumbnails.default.url,alt:"",width:48,height:36}),name);return b}));
    if(!list.length)hits.textContent="Lagu tidak ditemukan";
   }catch(e){hits.textContent=e.message}};
  q.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();search()}};
- return{node:el("div",{className:"music"},"🎵",q,btn("Cari",search),hits,chosen),clear,spot:()=>"",make:()=>Promise.resolve(""),track:()=>track};
+ return{node:el("div",{className:"music"},src,"🎵",q,btn("Cari",search),hits,chosen),clear,spot:()=>"",make:()=>{au.pause();return Promise.resolve("")},track:()=>track};
 }
 async function clip(file,start){
  const ctx=new AudioContext();
