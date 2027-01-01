@@ -160,6 +160,13 @@ img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.pl
 .stk{position:absolute;left:10px;bottom:10px;max-width:90%;background:#fff;color:#111;border-radius:12px;padding:5px 12px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sheet{background:#181818;border-radius:18px;padding:10px}
 .music{background:#111;border-radius:16px;padding:10px;gap:8px}.music select,.music input[type=search]{border-radius:20px;background:#222;color:#fff;border:1px solid #333;padding:9px 12px}.music button{border-radius:20px}.hits button{background:#1c1c1c;margin-bottom:4px;border-radius:12px}.picked{background:#25d36622;border-radius:14px}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px;scrollbar-width:none;background:#000}.car::-webkit-scrollbar{display:none}
+.car>img{flex:0 0 100%;width:100%;aspect-ratio:1;object-fit:contain;scroll-snap-align:start;scroll-snap-stop:always}
+.cwrap{position:relative}.cnt{position:absolute;top:8px;right:8px;background:#000a;color:#fff;border-radius:12px;padding:1px 9px;font-size:12px;pointer-events:none}
+.mc{display:flex;align-items:center;gap:12px;padding:12px;margin:8px 0;border-radius:18px;background:linear-gradient(120deg,#3b1457,#1c1c2b);text-align:left;color:#fff}
+.mc .disc{width:46px;height:46px;flex:none;border-radius:50%;border:0;padding:0;background:var(--g);color:#fff;font-size:17px}
+.mc .mi{flex:1;min-width:0;font-size:12px}.mc .mi b,.mc .mi span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc .mi b{font-size:14px}
+.mc .pg{height:3px;background:#fff3;border-radius:3px;margin:6px 0 4px}.mc .pg i{display:block;height:100%;width:0;background:#fff;border-radius:3px}.mc a{color:#c4b5fd}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -171,7 +178,7 @@ img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.pl
 <section id="home">
  <div id="stories"></div><div id="sbar"></div><input type="file" id="sfile" accept="image/*" hidden>
  <div id="composer"><div class="row"><img class="av" id="cava" alt=""><b id="cnick"></b></div><textarea id="text" maxlength="1000" placeholder="Apa yang baru?"></textarea>
- <div class="row"><label class="file">Galeri<input type="file" id="photo" accept="image/*,video/*"></label><label class="file">Kamera<input type="file" id="cam" accept="image/*,video/*" capture="environment"></label><small class="grow" id="picked"></small><button class="pri" id="send">Posting</button></div></div>
+ <div class="row"><label class="file">Galeri<input type="file" id="photo" accept="image/*,video/*" multiple></label><label class="file">Kamera<input type="file" id="cam" accept="image/*,video/*" capture="environment"></label><small class="grow" id="picked"></small><button class="pri" id="send">Posting</button></div></div>
  <div id="feed"></div>
 </section>
 <section id="friends" hidden><div id="orders"></div><input id="search" placeholder="Cari teman pakai nickname"><h3>Grup</h3><div class="row"><input id="gname" maxlength="30" placeholder="Nama grup baru"><button id="gmake">Buat</button></div><div id="glist"></div><h3>Mengikuti & pengikut</h3><div id="flist"></div><h3>Semua anggota</h3><div id="ulist"></div></section>
@@ -308,12 +315,12 @@ const postSong=musicPicker();$("picked").parentElement.after(postSong.node);
 $("send").onclick=async()=>{try{
  const text=$("text").value.trim(),f=$("photo").files[0]||$("cam").files[0];if(!text&&!f&&!postSong.track())return alert("Tulis sesuatu, pilih foto, atau tekan Pakai lagu ini dulu");
  $("send").disabled=true;
- const spot=postSong.spot(),songJob=postSong.make(),shot=f?await visual(f):{img:""},data=fits({...shot,music:await songJob,spot,track:postSong.track()});
+ const spot=postSong.spot(),songJob=postSong.make(),many=[...$("photo").files],shot=many.length>1?await photos(many.every(x=>x.type.startsWith("image"))?many:(()=>{throw Error("Video cuma bisa satu, jangan dicampur dengan foto")})()):f?await visual(f):{img:""},data=fits({...shot,music:await songJob,spot,track:postSong.track()});
  await addDoc(collection(db,"posts"),{uid:me.uid,text,...data,likes:[],t:serverTimestamp()});
  $("text").value="";$("photo").value=$("cam").value="";$("picked").textContent="";postSong.clear();
 }catch(e){fail(e)}$("send").disabled=false};
 
-$("photo").onchange=$("cam").onchange=e=>{$("picked").textContent=e.target.files[0]?"1 file dipilih":""};
+$("photo").onchange=$("cam").onchange=e=>{$("picked").textContent=e.target.files[0]?e.target.files.length+" file dipilih":""};
 const save=data=>updateDoc(doc(db,"users",me.uid),data).catch(fail);
 function cropper(file,w,h){return new Promise((ok,no)=>{
  const img=new Image(),cv=$("ccv"),g=cv.getContext("2d");let x=0,y=0,k=1,last;
@@ -386,10 +393,23 @@ let soundOn=false,igNow=null;
 const igPlay=x=>{if(igNow&&igNow!==x)igNow.a.pause();igNow=x;if(soundOn)x.a.play().catch(()=>{soundOn=false;x.spk.textContent="🔇"});else x.a.pause();x.spk.textContent=soundOn?"🔊":"🔇"};
 const igWatch=new IntersectionObserver(list=>list.forEach(e=>{const x=e.target.ig;if(e.intersectionRatio>=.6)igPlay(x);else{x.a.pause();if(igNow===x)igNow=null}}),{threshold:[0,.6]});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)igNow?.a.pause()});
+function carousel(body,p){
+ const first=body.querySelector("img.pic");if(!first||!p.more?.length)return;
+ const car=el("div",{className:"car"}),cnt=el("span",{className:"cnt",textContent:"1/"+(p.more.length+1)}),wrap=el("div",{className:"cwrap"});
+ first.replaceWith(wrap);car.append(first,...p.more.filter(u=>String(u).startsWith("data:image")).map(u=>el("img",{src:u,alt:"Foto postingan",loading:"lazy"})));
+ first.className="";car.onscroll=()=>cnt.textContent=Math.round(car.scrollLeft/car.clientWidth)+1+"/"+car.children.length;wrap.append(car,cnt);
+}
+async function photos(files){
+ if(files.length>15)throw Error("Maksimal 15 foto");
+ const limit=Math.floor(750000/files.length),out=[];
+ for(const f of files){let size=900,data=await shrink(f,size);while(data.length>limit&&size>240){size=Math.round(size*.8);data=await shrink(f,size)}out.push(data)}
+ return{img:out[0],more:out.slice(1)};
+}
 function igSong(body,p){
- const img=body.querySelector("img.pic"),t=p.track&&!p.track.yt&&okTrack(p.track)?p.track:null,src=p.music?.startsWith("data:")?p.music:t?.p;
+ carousel(body,p);
+ const img=body.querySelector(".cwrap")||body.querySelector("img.pic"),t=p.track&&!p.track.yt&&okTrack(p.track)?p.track:null,src=p.music?.startsWith("data:")?p.music:t?.p;
  if(!img||!src)return;
- body.querySelectorAll(".trk,.vn").forEach(x=>x.remove());[...body.querySelectorAll("small")].filter(x=>x.textContent==="🎵 Lagu").forEach(x=>x.remove());
+ body.querySelectorAll(".trk,.vn,.mc").forEach(x=>x.remove());[...body.querySelectorAll("small")].filter(x=>x.textContent==="🎵 Lagu").forEach(x=>x.remove());
  const a=clipAudio(src);
  const spk=el("span",{className:"spk",textContent:"🔇",role:"button",ariaLabel:"Suara"}),box=el("div",{className:"igp"});
  img.replaceWith(box);box.append(img,el("span",{className:"lbl",textContent:"🎵 "+(t?t.n+" · "+t.a:"Lagu")}),spk);
@@ -559,7 +579,17 @@ async function yt(path,params){
  return d.items||[];
 }
 const plain=t=>new DOMParser().parseFromString(t,"text/html").body.textContent;
+let cardNow=null;
+function musicCard(t){
+ const a=clipAudio(t.p),m=t.p.match(/#t=(\d+),(\d+)/),from=m?+m[1]:0,len=m?m[2]-m[1]:30;a.preload="none";
+ const fill=el("i"),btn=el("button",{type:"button",className:"disc",textContent:"▶",ariaLabel:"Putar lagu"});
+ btn.onclick=()=>{if(!a.paused)return a.pause();cardNow?.pause();cardNow=a;a.play().catch(()=>alert("Lagu tidak bisa diputar"))};
+ a.onplay=()=>btn.textContent="⏸";a.onpause=()=>btn.textContent="▶";
+ a.addEventListener("timeupdate",()=>fill.style.width=Math.min(100,Math.max(0,(a.currentTime-from)/len*100))+"%");
+ return el("div",{className:"mc trk-a"},btn,el("div",{className:"mi"},el("b",{textContent:t.n}),el("span",{textContent:t.a}),el("div",{className:"pg"},fill),el("a",{href:t.u,target:"_blank",rel:"noopener",textContent:"Buka di "+srcName(t)})));
+}
 function trackEl(t,auto){
+ if(!t.yt)return musicCard(t);
  if(t.yt)return el("div",{className:"trk"},el("b",{textContent:"🎵 "+t.n}),ytFrame(t.yt,t.s,auto,t.e));
  return el("div",{className:"trk"},el("b",{textContent:"🎵 "+t.n+" · "+t.a}),el("a",{href:t.u,target:"_blank",rel:"noopener",textContent:"Buka di "+srcName(t)}),el("audio",{src:t.p,controls:true,preload:"none"}),el("small",{textContent:audius(t.u)?"Dari Audius":"Cuplikan dari iTunes"}));
 }
@@ -650,7 +680,7 @@ async function visual(f){
  if(f.size>600000)throw Error("Video terlalu besar (maks 600 KB, beberapa detik saja)");
  return{img:"",video:await readData(f)};
 }
-const fits=d=>{if((d.img||"").length+(d.video||"").length+(d.music||"").length>950000)throw Error("Foto atau video plus lagu terlalu besar");return d};
+const fits=d=>{if((d.more||[]).join("").length+(d.img||"").length+(d.video||"").length+(d.music||"").length>950000)throw Error("Foto atau video plus lagu terlalu besar");return d};
 const videoEl=(src,song)=>{const v=el("video",{src:src.startsWith("data:")?src:"",controls:true,playsInline:true,muted:!!song});
  if(song){const a=new Audio(song);a.loop=true;v.onplay=()=>a.play();v.onpause=v.onended=()=>a.pause()}return v};
 function popup(...kids){const card=el("div",{className:"card"},...kids),box=el("div",{className:"pop"},card);document.body.append(box);return box}
