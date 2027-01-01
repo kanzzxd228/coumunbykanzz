@@ -98,6 +98,24 @@ body:not(.boss) .adm{display:none}#bell{border:0;float:right}#nc{color:#ff3b5c;f
 #call #answer{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2'/%3E%3C/svg%3E")}
 #call #hang{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h4l2 5-3 2a12 12 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2'/%3E%3C/svg%3E")}
 #call #hang::before{transform:rotate(135deg)}
+#vact,#vact>span{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0}
+#vact button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:78px;border-radius:16px;font-size:11px}
+#vact button::before{content:"";width:24px;height:24px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#vact button[data-i="add"]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c1-6 13-6 14 0M19 8v6M16 11h6'/%3E%3C/svg%3E")}
+#vact button[data-i="un"]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c1-6 13-6 14 0M16 11h6'/%3E%3C/svg%3E")}
+#vact button[data-i="chat"]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 114 7l-4 1 1-4z'/%3E%3C/svg%3E")}
+#vact button[data-i="block"]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 100 18 9 9 0 000-18zM6 6l12 12'/%3E%3C/svg%3E")}
+#vact button[data-i="ok"]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E")}
+#grid,#vgrid{display:block;text-align:left}#grid>article,#vgrid>article{aspect-ratio:auto;width:auto;overflow:visible;padding:12px 0;font-size:15px;background:none}
+#vact>span button,#vact>button{font-size:0;min-width:54px;justify-content:center;padding:12px}
+#vmenu{width:100%;max-width:260px;display:flex;flex-direction:column;background:#1c1c1c;border-radius:16px;padding:6px}
+#vact #vmenu button{flex-direction:row;font-size:14px;gap:12px;border:0;justify-content:flex-start}
+article video,article img.pic{max-width:100%;max-height:420px;border-radius:14px}article audio{width:100%}
+.tool{display:inline-flex;padding:9px;border-radius:50%;cursor:pointer}.tool input{display:none}.tool.rec{background:#da373c;color:#fff}
+#vact button[data-i="more"]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5h.01M12 12h.01M12 19h.01'/%3E%3C/svg%3E")}
+#vact button[data-i="mute"]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16V11a6 6 0 0112 0v5l2 2H4zM3 3l18 18'/%3E%3C/svg%3E")}
+#vact button[data-i="clear"]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'/%3E%3C/svg%3E")}
+#vact button[data-i="copy"]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 9h11v11H9zM5 15V4h11'/%3E%3C/svg%3E")}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -117,7 +135,7 @@ body:not(.boss) .adm{display:none}#bell{border:0;float:right}#nc{color:#ff3b5c;f
 <div class="row"><label class="file grow">Ganti foto<input type="file" id="upava" accept="image/*"></label><label class="file grow">Ganti banner<input type="file" id="upban" accept="image/*"></label></div>
 <div class="row"><input id="rename" maxlength="30" placeholder="Nickname baru"><button id="saven">Simpan</button></div><button id="out">Log out</button><div id="grid"></div></section>
 <section id="notif" hidden><h3>Notifikasi</h3><button id="allow">Aktifkan notifikasi browser</button><div id="nlist"></div></section>
-<section id="room" hidden><h3>Free Room</h3><div id="rmsgs" style="height:60vh;overflow:auto"></div><div class="row"><input id="rmsg" maxlength="500" placeholder="Ngobrol bareng semua"><button class="pri" id="rsend">Kirim</button></div></section>
+<section id="room" hidden><h3>Free Room</h3><div id="rmsgs" style="height:60vh;overflow:auto"></div><div class="row"><small id="rinfo" style="display:block"></small><div class="row"><label class="tool" title="Foto atau video"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></svg><input type="file" id="rfile" accept="image/*,video/*"></label><button class="tool" id="rrec" aria-label="Rekam suara"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></button><input id="rmsg" maxlength="500" placeholder="Ngobrol bareng semua"><button class="pri" id="rsend">Kirim</button></div></section>
 <section id="chat" hidden>
  <div class="row"><button id="back">Kembali</button><b class="grow" id="cname"></b><button id="voice">Telpon</button><button id="video">Video</button><button id="gset" hidden>Anggota</button></div><div id="gpanel" hidden></div>
  <div id="msgs"></div>
@@ -253,9 +271,42 @@ $("saven").onclick=()=>{const name=$("rename").value.trim();if(name){save({name}
 // ---------- Free Room ----------
 function startRoom(){
  onSnapshot(query(collection(db,"room"),orderBy("t"),limitToLast(50)),s=>{
-  $("rmsgs").replaceChildren(...s.docs.map(d=>el("p",{},tag(d.data().uid)," "+d.data().text)));$("rmsgs").scrollTop=1e9},fail);
+  $("rmsgs").replaceChildren(...s.docs.filter(d=>fr[pid(d.data().uid)]?.status!=="blocked").map(d=>postRow(d.data())));$("rmsgs").scrollTop=1e9},fail);
 }
-const sendRoom=()=>{const text=$("rmsg").value.trim();if(!text)return;$("rmsg").value="";addDoc(collection(db,"room"),{uid:me.uid,text,t:serverTimestamp()}).catch(fail)};
+let media=null,recorder;
+const readData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+function setMedia(m){media=m;$("rinfo").textContent=m?{image:"Foto",video:"Video",audio:"Rekaman"}[m.type]+" siap dikirim":""}
+$("rfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{
+  const type=f.type.startsWith("video")?"video":"image";
+  if(type==="video"&&f.size>650000)return alert("Video terlalu besar (maks 650 KB, sekitar beberapa detik)");
+  setMedia({type,data:type==="video"?await readData(f):await shrink(f)});
+ }catch(x){fail(x)}};
+$("rrec").onclick=async()=>{
+ if(recorder)return recorder.stop();
+ try{
+  const mic=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[],r=new MediaRecorder(mic,{audioBitsPerSecond:24000});
+  recorder=r;const timer=setTimeout(()=>r.state==="recording"&&r.stop(),60000);
+  r.ondataavailable=e=>parts.push(e.data);
+  r.onstop=async()=>{clearTimeout(timer);recorder=null;mic.getTracks().forEach(t=>t.stop());$("rrec").classList.remove("rec");setMedia({type:"audio",data:await readData(new Blob(parts,{type:r.mimeType}))})};
+  r.start();$("rrec").classList.add("rec");$("rinfo").textContent="Merekam… tekan lagi untuk selesai (maks 60 detik)";
+ }catch(x){fail(x)}};
+const sendRoom=async()=>{const text=$("rmsg").value.trim(),m=media;if(!text&&!m)return;
+ if(m&&m.data.length>900000)return alert("File terlalu besar");
+ $("rmsg").value="";setMedia(null);await addDoc(collection(db,"room"),{uid:me.uid,text,...(m?{media:m}:{}),t:serverTimestamp()}).catch(fail)};
+function postRow(p){
+ const body=el("div",{},tag(p.uid),el("small",{textContent:" "+ago(p.t)}),el("p",{textContent:p.text||""}));
+ const m=p.media||(p.img?{type:"image",data:p.img}:null);
+ if(m&&String(m.data).startsWith("data:")){
+  if(m.type==="image")body.append(el("img",{className:"pic",src:m.data,alt:"Foto"}));
+  else if(m.type==="video")body.append(el("video",{src:m.data,controls:true,playsInline:true}));
+  else if(m.type==="audio")body.append(el("audio",{src:m.data,controls:true}));
+ }
+ return el("article",{},pic(p.uid),body);
+}
+const pref=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch(e){return def}};
+const setPref=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const isMuted=uid=>pref("mute",[]).includes(uid);
 $("rsend").onclick=sendRoom;$("rmsg").onkeydown=e=>{if(e.key==="Enter")sendRoom()};
 
 // ---------- Profil ----------
@@ -265,12 +316,12 @@ function drawMe(){
  mySub??=onSnapshot(query(collection(db,"posts"),where("uid","==",me.uid)),s=>{
   const all=Object.values(fr).filter(f=>f.status!=="blocked"),ing=all.filter(f=>f.status==="ok"||f.from===me.uid).length,ers=all.filter(f=>f.status==="ok"||f.from!==me.uid).length;
   $("mstat").textContent=s.size+" postingan, "+ers+" pengikut, "+ing+" mengikuti";
-  $("grid").replaceChildren(...s.docs.map(d=>d.data()).sort((a,b)=>(b.t?.toMillis()||0)-(a.t?.toMillis()||0)).map(p=>p.img?el("img",{src:p.img,alt:p.text}):el("div",{textContent:p.text})));
+  $("grid").replaceChildren(...s.docs.map(d=>d.data()).sort((a,b)=>(b.t?.toMillis()||0)-(a.t?.toMillis()||0)).map(postRow));
  },fail);
 }
 
 // ---------- Lihat profil ----------
-let viewSub,viewing;
+let viewSub,viewing,menuOpen=false;
 function follow(uid){
  const id=pid(uid),f=fr[id],ref=doc(db,"friendships",id),btn=(textContent,onclick)=>el("button",{textContent,onclick});
  const users2=id.split("_"),box=el("span",{className:"row"});
@@ -288,14 +339,28 @@ function drawView(){
  $("vava").src=ava(viewing);$("vname").textContent=nm(viewing);$("vname").classList.toggle("ver",verified.has(viewing));
  $("vban").style.backgroundImage=u.banner?`url("${encodeURI(u.banner)}")`:"";
  const u2=viewing,mark=doc(db,"verified",u2);
- $("vact").replaceChildren(...(u2===me.uid?[]:[follow(u2)]),...(boss&&u2!==me.uid?[el("button",{textContent:"Blokir dari Coumun",onclick:()=>confirm("Blokir akun ini dari Coumun?")&&setDoc(doc(db,"banned",u2),{}).catch(fail)}),el("button",{textContent:"Buka banned",onclick:()=>deleteDoc(doc(db,"banned",u2)).catch(fail)}),el("button",{textContent:verified.has(u2)?"Cabut centang":"Beri centang biru",onclick:()=>(verified.has(u2)?deleteDoc(mark):setDoc(mark,{})).catch(fail)})]:[]));
+ if(u2===me.uid)return $("vact").replaceChildren();
+ const f=fr[pid(u2)],blockedNow=f?.status==="blocked",box=follow(u2);
+ if(!blockedNow)box.lastChild.remove();
+ const btn=(textContent,onclick)=>el("button",{textContent,onclick});
+ const more=btn("Lainnya",()=>{menuOpen=!menuOpen;drawView()}),items=[];
+ if(!blockedNow){
+  items.push(btn(isMuted(u2)?"Bunyikan lagi":"Senyap",()=>{const m=pref("mute",[]);setPref("mute",isMuted(u2)?m.filter(x=>x!==u2):[...m,u2]);drawView()}));
+  if(f?.status==="ok")items.push(btn("Bersihkan obrolan",()=>{if(confirm("Bersihkan obrolan di perangkat ini?"))setPref("clear",{...pref("clear",{}),[u2]:Date.now()})}));
+  items.push(btn("Salin nama",()=>navigator.clipboard.writeText(nm(u2)).catch(fail)));
+  items.push(btn("Blokir",()=>{if(confirm("Blokir "+nm(u2)+"?"))setDoc(doc(db,"friendships",pid(u2)),{users:pid(u2).split("_"),from:me.uid,status:"blocked"}).catch(fail)}));
+ }
+ if(boss)items.push(btn(verified.has(u2)?"Cabut centang":"Beri centang biru",()=>(verified.has(u2)?deleteDoc(mark):setDoc(mark,{})).catch(fail)),btn("Blokir dari Coumun",()=>confirm("Blokir akun ini dari Coumun?")&&setDoc(doc(db,"banned",u2),{}).catch(fail)),btn("Buka banned",()=>deleteDoc(doc(db,"banned",u2)).catch(fail)));
+ $("vact").replaceChildren(box,...(items.length?[more]:[]),...(menuOpen&&items.length?[el("div",{id:"vmenu"},...items)]:[]));
 }
 function openProfile(uid){
- viewing=uid;viewSub?.();$("vgrid").replaceChildren();drawView();$("view").hidden=false;
- viewSub=onSnapshot(query(collection(db,"posts"),where("uid","==",uid)),s=>$("vgrid").replaceChildren(...s.docs.map(d=>d.data()).sort((a,b)=>(b.t?.toMillis()||0)-(a.t?.toMillis()||0)).map(p=>p.img?el("img",{src:p.img,alt:p.text}):el("div",{textContent:p.text}))),fail);
+ menuOpen=false;viewing=uid;viewSub?.();$("vgrid").replaceChildren();drawView();$("view").hidden=false;
+ viewSub=onSnapshot(query(collection(db,"posts"),where("uid","==",uid)),s=>$("vgrid").replaceChildren(...s.docs.map(d=>d.data()).sort((a,b)=>(b.t?.toMillis()||0)-(a.t?.toMillis()||0)).map(postRow)),fail);
 }
 function closeView(){viewSub?.();viewing=null;$("view").hidden=true}
 $("vclose").onclick=closeView;
+const iconFor=t=>t==="Lainnya"?"more":/Senyap|Bunyikan/.test(t)?"mute":/^Bersihkan/.test(t)?"clear":/^Salin/.test(t)?"copy":/^Ikuti/.test(t)?"add":/^(Berhenti|Batal)/.test(t)?"un":/^Chat/.test(t)?"chat":/centang/.test(t)?"ok":"block";
+new MutationObserver(()=>$("vact").querySelectorAll("button").forEach(b=>{b.dataset.i=iconFor(b.textContent);b.title=b.ariaLabel=b.textContent})).observe($("vact"),{childList:true,subtree:true,characterData:true});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a],[data-n]");if(t&&!t.closest("#stories"))openProfile(t.dataset.a||t.dataset.n)});
 $("search").oninput=()=>drawFriends();
 
@@ -307,9 +372,9 @@ function notify(to,text,key){if(to!==me.uid)setDoc(doc(db,"users",to,"notifs",ke
 function listenNotifs(){
  let first=true;
  onSnapshot(query(collection(db,"users",me.uid,"notifs"),orderBy("t","desc"),limit(30)),s=>{
-  const n=s.docs.filter(d=>!d.data().read).length;$("nc").textContent=n||"";
-  $("nlist").replaceChildren(...s.docs.map(d=>head(d.data().uid,el("span",{textContent:d.data().text+" · "+ago(d.data().t)}))));
-  if(!first&&window.Notification?.permission==="granted")s.docChanges().forEach(c=>{if(c.type!=="removed"&&!c.doc.data().read)try{new Notification("coumun",{body:nm(c.doc.data().uid)+" "+c.doc.data().text})}catch(e){}});
+  const n=s.docs.filter(d=>!d.data().read&&!isMuted(d.data().uid)).length;$("nc").textContent=n||"";
+  $("nlist").replaceChildren(...s.docs.filter(d=>!isMuted(d.data().uid)).map(d=>head(d.data().uid,el("span",{textContent:d.data().text+" · "+ago(d.data().t)}))));
+  if(!first&&window.Notification?.permission==="granted")s.docChanges().forEach(c=>{if(c.type!=="removed"&&!c.doc.data().read&&!isMuted(c.doc.data().uid))try{new Notification("coumun",{body:nm(c.doc.data().uid)+" "+c.doc.data().text})}catch(e){}});
   first=false;if(!$("notif").hidden)markRead(s.docs);
  },fail);
 }
@@ -333,7 +398,7 @@ let chat,groups={};
 function openRoom(c){
  chat=c;chatSub?.();$("msgs").replaceChildren();$("gpanel").hidden=true;$("gset").hidden=!c.gid;show("chat");drawChat();
  chatSub=onSnapshot(query(collection(db,...c.path,"msgs"),orderBy("t")),s=>{
-  $("msgs").replaceChildren(...s.docs.map(d=>{const m=d.data(),mine=m.uid===me.uid;return el("div",{className:"b"+(mine?" me":"")},...(c.gid&&!mine?[tag(m.uid),el("br")]:[]),m.text)}));
+  $("msgs").replaceChildren(...s.docs.filter(d=>c.gid||(d.data().t?.toMillis()||Date.now())>(pref("clear",{})[c.uid]||0)).map(d=>{const m=d.data(),mine=m.uid===me.uid;return el("div",{className:"b"+(mine?" me":"")},...(c.gid&&!mine?[tag(m.uid),el("br")]:[]),m.text)}));
   $("msgs").scrollTop=1e9},fail);
 }
 const openChat=uid=>openRoom({uid,path:["friendships",pid(uid)]});
