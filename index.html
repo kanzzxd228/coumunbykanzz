@@ -153,6 +153,13 @@ img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.pl
 .igp .spk{position:absolute;right:8px;bottom:8px;background:#000a;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
 .trim{position:relative;flex:1 1 100%;height:48px;border-radius:10px;overflow:hidden;touch-action:none;cursor:grab;background:repeating-linear-gradient(90deg,#555 0 3px,transparent 3px 7px) center/100% 55% no-repeat #222}
 .trim>div{position:absolute;top:0;bottom:0;border:3px solid #25d366;border-left-width:10px;border-right-width:10px;border-radius:10px;background:#25d36633;min-width:24px}
+.sv{position:fixed;inset:0;z-index:7;background:#000;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;overflow:auto}
+.sv>*{width:100%;max-width:440px;flex:none}.bars{display:flex;gap:4px}.bars i{flex:1;height:3px;border-radius:3px;background:#555;overflow:hidden}.bars b{display:block;height:100%;background:#fff;width:0}
+.stage{position:relative;flex:1!important;min-height:45vh;border-radius:16px;overflow:hidden;background:#111}.stage>img,.stage>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cap{position:absolute;left:10px;right:10px;bottom:52px;text-align:center;background:#0008;border-radius:12px;padding:6px;white-space:pre-wrap;overflow-wrap:anywhere}.cap:empty{display:none}
+.stk{position:absolute;left:10px;bottom:10px;max-width:90%;background:#fff;color:#111;border-radius:12px;padding:5px 12px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet{background:#181818;border-radius:18px;padding:10px}
+.music{background:#111;border-radius:16px;padding:10px;gap:8px}.music select,.music input[type=search]{border-radius:20px;background:#222;color:#fff;border:1px solid #333;padding:9px 12px}.music button{border-radius:20px}.hits button{background:#1c1c1c;margin-bottom:4px;border-radius:12px}.picked{background:#25d36622;border-radius:14px}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -668,41 +675,61 @@ function bossInit(){
 }
 const friendIds=()=>Object.keys(users).filter(u=>u!==me.uid&&fr[pid(u)]?.status==="ok");
 let stories=[];
+let storyOrder=[];
 function drawStories(){
  const live=stories.filter(x=>Date.now()-x.t<864e5&&fr[pid(x.uid)]?.status!=="blocked"),by={};
- live.forEach(x=>(by[x.uid]??=[]).push(x));
+ live.sort((a,b)=>a.t-b.t).forEach(x=>(by[x.uid]??=[]).push(x));
+ storyOrder=Object.keys(by).sort((a,b)=>(b===me.uid)-(a===me.uid)).map(u=>by[u]);
  const item=(uid,label,onclick)=>el("button",{onclick},el("img",{src:ava(uid),alt:""}),el("div",{textContent:label}));
- $("sbar").replaceChildren(item(me.uid,"+ Story",()=>$("sfile").click()),...Object.keys(by).map(u=>item(u,u===me.uid?"Kamu":nm(u),()=>showStory(by[u].sort((a,b)=>a.t-b.t),0))));
+ $("sbar").replaceChildren(item(me.uid,"+ Story",()=>$("sfile").click()),...storyOrder.map((g,n)=>item(g[0].uid,g[0].uid===me.uid?"Kamu":nm(g[0].uid),()=>showStory(n,0))));
 }
-function showStory(list,i){
- const x=list[i];if(!x)return;
- const box=popup(el("b",{textContent:nm(x.uid)+" · "+ago(x.t)}),el("br"),x.video?videoEl(x.video,x.music||(okTrack(x.track)?x.track.p:"")):el("img",{src:x.img.startsWith("data:")?x.img:"",alt:"Story"}));
- const src=x.music?.startsWith("data:")?x.music:okTrack(x.track)?x.track.p:"";
- const song=!x.video&&src?clipAudio(src):null;
- if(x.track?.yt){if(okTrack(x.track))box.firstChild.append(trackEl(x.track,true))}
- else if(okTrack(x.track))box.firstChild.append(el("a",{href:x.track.u,target:"_blank",rel:"noopener",textContent:"🎵 "+x.track.n+" · "+x.track.a+" ("+srcName(x.track)+")"}));
- if(song){song.play().catch(()=>{});box.firstChild.append(button("🎵 Putar / jeda lagu",()=>song.paused?song.play():song.pause()))}
- if(spotId("https://open.spotify.com/track/"+x.spot))box.firstChild.append(spotEl(x.spot));
- const stop=()=>{song?.pause();box.querySelector("video")?.pause()};box.querySelector("video")?.play().catch(()=>{});
- const next=()=>{stop();box.remove();showStory(list,i+1)};
- box.firstChild.append(button(i+1<list.length?"Lanjut":"Tutup",next),...(x.uid===me.uid||boss?[button("Hapus story",()=>confirm("Hapus story?")&&deleteDoc(x.ref).then(()=>{stop();box.remove()}).catch(fail))]:[]));
+function showStory(n,i){
+ const group=storyOrder[n],x=group?.[i];if(!x)return;
+ const src=x.music?.startsWith("data:")?x.music:okTrack(x.track)&&!x.track.yt?x.track.p:"";
+ const song=src?clipAudio(src):null,cut=src.match(/#t=(\d+),(\d+)/);
+ const video=x.video?el("video",{src:x.video.startsWith("data:")?x.video:"",playsInline:true,muted:!!song}):null;
+ const fills=group.map((_,k)=>{const b=el("b");b.style.width=k<i?"100%":"0";return b});
+ const stage=el("div",{className:"stage"},video||el("img",{src:x.img?.startsWith("data:")?x.img:"",alt:"Story"}),el("div",{className:"cap",textContent:x.text||""}));
+ const box=el("div",{className:"sv"},el("div",{className:"bars"},...fills.map(b=>el("i",{},b))),head(x.uid,el("small",{textContent:ago(x.t)}),button("✕",()=>close())),stage);
+ let paused=false,done=0,timer;const length=cut?(cut[2]-cut[1])*1000:x.track?.yt?Math.min(30,(x.track.e-x.track.s)||15)*1000:6000;
+ const close=()=>{clearInterval(timer);song?.pause();video?.pause();box.remove()};
+ const go=d=>{close();if(group[i+d])showStory(n,i+d);else if(d>0)showStory(n+1,0);else showStory(n,0)};
+ const pause=v=>{paused=v;for(const m of [song,video])if(m)v?m.pause():m.play().catch(()=>{})};
+ if(song){const label="🎵 "+(x.track?x.track.n+" · "+x.track.a:"Lagu"),stk=el("span",{className:"stk",textContent:label});stage.append(stk);
+  song.play().catch(()=>stk.textContent="🔇 Ketuk di sini untuk suara");stk.onclick=e=>{e.stopPropagation();stk.textContent=label;pause(false)};
+  if(x.track&&okTrack(x.track))box.append(el("a",{href:x.track.u,target:"_blank",rel:"noopener",textContent:"Buka di "+srcName(x.track),style:"color:#7dd3fc;font-size:12px"}))}
+ if(x.track?.yt&&okTrack(x.track))box.append(trackEl(x.track,true));
+ stage.onclick=e=>{const r=stage.getBoundingClientRect();go(e.clientX<r.left+r.width/3?-1:1)};
+ if(x.uid===me.uid||boss)box.append(button("Hapus story",()=>confirm("Hapus story?")&&deleteDoc(x.ref).then(close).catch(fail)));
+ if(x.uid!==me.uid&&fr[pid(x.uid)]?.status==="ok"){
+  const reply=el("input",{placeholder:"Balas story…",maxLength:500,onfocus:()=>pause(true),onblur:()=>pause(false)});
+  const send=()=>{const t=reply.value.trim();if(!t)return;reply.value="";addDoc(collection(db,"friendships",pid(x.uid),"msgs"),{uid:me.uid,text:"Balas story: "+t,t:serverTimestamp()}).then(()=>{notify(x.uid,"membalas story","m");reply.placeholder="Terkirim"}).catch(fail)};
+  reply.onkeydown=e=>{if(e.key==="Enter")send()};box.append(el("div",{className:"row"},reply,button("Kirim",send)));
+ }
+ document.body.append(box);video?.play().catch(()=>{video.controls=true});
+ timer=setInterval(()=>{if(!box.isConnected)return close();if(paused)return;done+=100;const p=video&&video.duration?video.currentTime/video.duration:done/length;fills[i].style.width=Math.min(100,p*100)+"%";if(p>=1||video?.ended)go(1)},100);
 }
 $("sfile").onchange=async e=>{
  const f=e.target.files[0];e.target.value="";if(!f)return;
  try{
-  const shot=await visual(f),song=musicPicker(true),who=el("select",{},...[["all","Semua orang"],["friends","Hanya teman"],["pick","Privat: pilih orang"]].map(([value,textContent])=>el("option",{value,textContent})));
-  const list=el("div",{hidden:true},...friendIds().map(u=>el("label",{},el("input",{type:"checkbox",value:u}),nm(u))));
+  const shot=await visual(f),song=musicPicker(true);
+  const cap=el("div",{className:"cap"}),text=el("input",{placeholder:"Tulis pesan di story…",maxLength:200,oninput:()=>cap.textContent=text.value});
+  const who=el("select",{},...[["all","Semua orang"],["friends","Hanya teman"],["pick","Privat: pilih orang"]].map(([value,textContent])=>el("option",{value,textContent})));
+  const list=el("div",{hidden:true},...friendIds().map(u=>el("label",{className:"row"},el("input",{type:"checkbox",value:u,style:"width:auto"}),nm(u))));
   who.onchange=()=>list.hidden=who.value!=="pick";
-  const box=popup(shot.video?videoEl(shot.video):el("img",{src:shot.img,alt:""}),song.node,who,list);
-  box.firstChild.append(button("Bagikan",async e=>{const btn=e.target;
+  const panel=el("div",{className:"sheet",hidden:true},song.node);
+  const share=button("Bagikan",async()=>{
    const picked=[...list.querySelectorAll("input:checked")].map(c=>c.value);
    if(who.value==="pick"&&!picked.length)return alert("Pilih minimal satu teman");
-   const aud=who.value==="all"?["all",me.uid]:[me.uid,...(who.value==="friends"?friendIds():picked)];
-   btn.disabled=true;btn.textContent="Memproses lagu…";
-   try{const spot=song.spot(),music=await song.make();if(!box.isConnected)return;const data=fits({...shot,music,spot,track:song.track()});song.clear();box.remove();
-    await addDoc(collection(db,"stories"),{uid:me.uid,...data,aud,t:serverTimestamp()})}
-   catch(x){btn.disabled=false;btn.textContent="Bagikan";fail(x)}
-  }),button("Batal",()=>{song.clear();box.remove()}));
+   share.disabled=true;
+   try{const data=fits({...shot,music:await song.make(),spot:"",track:song.track(),text:text.value.trim()});
+    const aud=who.value==="all"?["all",me.uid]:[me.uid,...(who.value==="friends"?friendIds():picked)];
+    await addDoc(collection(db,"stories"),{uid:me.uid,...data,aud,t:serverTimestamp()});song.clear();box.remove()}
+   catch(x){share.disabled=false;fail(x)}
+  });share.className="pri";
+  const box=el("div",{className:"sv"},el("div",{className:"row"},button("✕",()=>{song.clear();box.remove()}),el("b",{className:"grow",textContent:"Story baru"}),button("🎵 Musik",()=>panel.hidden=!panel.hidden)),
+   el("div",{className:"stage"},shot.video?videoEl(shot.video):el("img",{src:shot.img,alt:""}),cap),panel,text,who,list,share);
+  document.body.append(box);
  }catch(x){fail(x)}
 };
 function extra(){
