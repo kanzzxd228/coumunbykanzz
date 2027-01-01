@@ -167,6 +167,7 @@ img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.pl
 .mc .disc{width:46px;height:46px;flex:none;border-radius:50%;border:0;padding:0;background:var(--g);color:#fff;font-size:17px}
 .mc .mi{flex:1;min-width:0;font-size:12px}.mc .mi b,.mc .mi span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc .mi b{font-size:14px}
 .mc .pg{height:3px;background:#fff3;border-radius:3px;margin:6px 0 4px}.mc .pg i{display:block;height:100%;width:0;background:#fff;border-radius:3px}.mc a{color:#c4b5fd}
+#thumbs{display:flex;gap:6px;overflow-x:auto}#thumbs>div{position:relative;flex:none}#thumbs img,#thumbs video{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block}#thumbs button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:22px;height:22px;padding:0;background:#000c;color:#fff;font-size:11px}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -176,9 +177,9 @@ img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.pl
 <header><span class="logo" style="color:#fff;background:none">@coumun</span><small>by Kanzz</small> <button id="bell">🔔<b id="nc"></b></button></header>
 <main>
 <section id="home">
- <div id="stories"></div><div id="sbar"></div><input type="file" id="sfile" accept="image/*" hidden>
+ <div id="stories"></div><div id="sbar"></div><input type="file" id="sfile" accept="image/*" multiple hidden>
  <div id="composer"><div class="row"><img class="av" id="cava" alt=""><b id="cnick"></b></div><textarea id="text" maxlength="1000" placeholder="Apa yang baru?"></textarea>
- <div class="row"><label class="file">Galeri<input type="file" id="photo" accept="image/*,video/*" multiple></label><label class="file">Kamera<input type="file" id="cam" accept="image/*,video/*" capture="environment"></label><small class="grow" id="picked"></small><button class="pri" id="send">Posting</button></div></div>
+ <div class="row"><label class="file">Galeri<input type="file" id="photo" accept="image/*,video/*" multiple></label><label class="file">Kamera<input type="file" id="cam" accept="image/*,video/*" capture="environment"></label><small class="grow" id="picked"></small><button class="pri" id="send">Posting</button></div><div id="thumbs"></div></div>
  <div id="feed"></div>
 </section>
 <section id="friends" hidden><div id="orders"></div><input id="search" placeholder="Cari teman pakai nickname"><h3>Grup</h3><div class="row"><input id="gname" maxlength="30" placeholder="Nama grup baru"><button id="gmake">Buat</button></div><div id="glist"></div><h3>Mengikuti & pengikut</h3><div id="flist"></div><h3>Semua anggota</h3><div id="ulist"></div></section>
@@ -313,14 +314,22 @@ function makeCard(id,p){
 function shrink(file,max=900){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=el("canvas",{width:i.width*k,height:i.height*k});c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};i.onerror=()=>no(Error("Foto tidak bisa dibaca"));i.src=URL.createObjectURL(file)})}
 const postSong=musicPicker();$("picked").parentElement.after(postSong.node);
 $("send").onclick=async()=>{try{
- const text=$("text").value.trim(),f=$("photo").files[0]||$("cam").files[0];if(!text&&!f&&!postSong.track())return alert("Tulis sesuatu, pilih foto, atau tekan Pakai lagu ini dulu");
+ const text=$("text").value.trim(),f=chosenFiles[0];if(!text&&!f&&!postSong.track())return alert("Tulis sesuatu, pilih foto, atau tekan Pakai lagu ini dulu");
  $("send").disabled=true;
- const spot=postSong.spot(),songJob=postSong.make(),many=[...$("photo").files],shot=many.length>1?await photos(many.every(x=>x.type.startsWith("image"))?many:(()=>{throw Error("Video cuma bisa satu, jangan dicampur dengan foto")})()):f?await visual(f):{img:""},data=fits({...shot,music:await songJob,spot,track:postSong.track()});
+ const spot=postSong.spot(),songJob=postSong.make(),shot=chosenFiles.length>1?await photos(chosenFiles):f?await visual(f):{img:""},data=fits({...shot,music:await songJob,spot,track:postSong.track()});
  await addDoc(collection(db,"posts"),{uid:me.uid,text,...data,likes:[],t:serverTimestamp()});
- $("text").value="";$("photo").value=$("cam").value="";$("picked").textContent="";postSong.clear();
+ $("text").value="";$("photo").value=$("cam").value="";$("picked").textContent="";postSong.clear();chosenFiles=[];drawThumbs();
 }catch(e){fail(e)}$("send").disabled=false};
 
-$("photo").onchange=$("cam").onchange=e=>{$("picked").textContent=e.target.files[0]?e.target.files.length+" file dipilih":""};
+let chosenFiles=[];
+function drawThumbs(){
+ $("picked").textContent=chosenFiles.length?chosenFiles.length+"/15 dipilih":"";
+ $("thumbs").replaceChildren(...chosenFiles.map((f,n)=>el("div",{},el(f.type.startsWith("video")?"video":"img",{src:URL.createObjectURL(f)}),el("button",{type:"button",textContent:"✕",ariaLabel:"Hapus",onclick:()=>{chosenFiles.splice(n,1);drawThumbs()}}))));
+}
+$("photo").onchange=$("cam").onchange=e=>{const add=[...e.target.files];e.target.value="";
+ const all=[...chosenFiles,...add];if(all.length>15)alert("Maksimal 15 foto");
+ if(all.length>1&&all.some(f=>f.type.startsWith("video")))return alert("Video cuma bisa satu, jangan dicampur dengan foto");
+ chosenFiles=all.slice(0,15);drawThumbs()};
 const save=data=>updateDoc(doc(db,"users",me.uid),data).catch(fail);
 function cropper(file,w,h){return new Promise((ok,no)=>{
  const img=new Image(),cv=$("ccv"),g=cv.getContext("2d");let x=0,y=0,k=1,last;
@@ -744,9 +753,9 @@ function showStory(n,i){
  timer=setInterval(()=>{if(!box.isConnected)return close();if(paused)return;done+=100;const p=video&&video.duration?video.currentTime/video.duration:done/length;fills[i].style.width=Math.min(100,p*100)+"%";if(p>=1||video?.ended)go(1)},100);
 }
 $("sfile").onchange=async e=>{
- const f=e.target.files[0];e.target.value="";if(!f)return;
+ const files=[...e.target.files].slice(0,15),f=files[0];e.target.value="";if(!f)return;
  try{
-  const shot=await visual(f),song=musicPicker(true);
+  const shots=await Promise.all(files.map(visual)),shot=shots[0],song=musicPicker(true);
   const cap=el("div",{className:"cap"}),text=el("input",{placeholder:"Tulis pesan di story…",maxLength:200,oninput:()=>cap.textContent=text.value});
   const who=el("select",{},...[["all","Semua orang"],["friends","Hanya teman"],["pick","Privat: pilih orang"]].map(([value,textContent])=>el("option",{value,textContent})));
   const list=el("div",{hidden:true},...friendIds().map(u=>el("label",{className:"row"},el("input",{type:"checkbox",value:u,style:"width:auto"}),nm(u))));
@@ -756,12 +765,12 @@ $("sfile").onchange=async e=>{
    const picked=[...list.querySelectorAll("input:checked")].map(c=>c.value);
    if(who.value==="pick"&&!picked.length)return alert("Pilih minimal satu teman");
    share.disabled=true;
-   try{const data=fits({...shot,music:await song.make(),spot:"",track:song.track(),text:text.value.trim()});
+   try{const extra={music:await song.make(),spot:"",track:song.track(),text:text.value.trim()},all=shots.map(x=>fits({...x,...extra}));
     const aud=who.value==="all"?["all",me.uid]:[me.uid,...(who.value==="friends"?friendIds():picked)];
-    await addDoc(collection(db,"stories"),{uid:me.uid,...data,aud,t:serverTimestamp()});song.clear();box.remove()}
+    for(const data of all)await addDoc(collection(db,"stories"),{uid:me.uid,...data,aud,t:serverTimestamp()});song.clear();box.remove()}
    catch(x){share.disabled=false;fail(x)}
   });share.className="pri";
-  const box=el("div",{className:"sv"},el("div",{className:"row"},button("✕",()=>{song.clear();box.remove()}),el("b",{className:"grow",textContent:"Story baru"}),button("🎵 Musik",()=>panel.hidden=!panel.hidden)),
+  const box=el("div",{className:"sv"},el("div",{className:"row"},button("✕",()=>{song.clear();box.remove()}),el("b",{className:"grow",textContent:files.length>1?files.length+" story baru":"Story baru"}),button("🎵 Musik",()=>panel.hidden=!panel.hidden)),
    el("div",{className:"stage"},shot.video?videoEl(shot.video):el("img",{src:shot.img,alt:""}),cap),panel,text,who,list,share);
   document.body.append(box);
  }catch(x){fail(x)}
