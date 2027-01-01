@@ -139,6 +139,11 @@ body.inchat #msgs{flex:1;height:auto;min-height:0}#gpanel{max-height:35vh;overfl
 img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.plusring{padding:3px;background:conic-gradient(#fde68a,#f472b6,#a78bfa,#67e8f9,#fde68a)!important;box-shadow:0 0 14px #a78bfa99;-webkit-text-fill-color:initial;animation:glow 2s ease-in-out infinite alternate!important}
 @keyframes glow{to{box-shadow:0 0 22px #f472b6cc}}
 .bio{white-space:pre-wrap;overflow-wrap:anywhere}.biolink{display:block;color:#7dd3fc;margin-bottom:8px;overflow-wrap:anywhere}
+#stories{display:none!important}#sbar{display:flex;gap:12px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--line)}
+#sbar button{border:0;padding:0;width:68px;flex:none;font-size:11px;overflow:hidden;white-space:nowrap}#sbar img{width:62px;height:62px;border-radius:50%;object-fit:cover;padding:3px;background:var(--g)}
+.pop{position:fixed;inset:0;z-index:7;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.card{width:100%;max-width:380px;max-height:90vh;overflow:auto;background:#181818;border:1px solid #333;border-radius:22px;padding:18px;text-align:center}.card>button,.card>select{width:100%;margin-top:8px;font:inherit;padding:10px;border-radius:12px;background:#222;color:#fff}
+.card>img{max-width:100%;max-height:60vh;border-radius:14px}.card label{display:flex;gap:8px;text-align:left;padding:4px}.card label input{width:auto}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -148,13 +153,13 @@ img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.pl
 <header><span class="logo" style="color:#fff;background:none">@coumun</span><small>by Kanzz</small> <button id="bell">🔔<b id="nc"></b></button></header>
 <main>
 <section id="home">
- <div id="stories"></div>
+ <div id="stories"></div><div id="sbar"></div><input type="file" id="sfile" accept="image/*" hidden>
  <div id="composer"><div class="row"><img class="av" id="cava" alt=""><b id="cnick"></b></div><textarea id="text" maxlength="1000" placeholder="Apa yang baru?"></textarea>
  <div class="row"><label class="file">Galeri<input type="file" id="photo" accept="image/*"></label><label class="file">Kamera<input type="file" id="cam" accept="image/*" capture="environment"></label><small class="grow" id="picked"></small><button class="pri" id="send">Posting</button></div></div>
  <div id="feed"></div>
 </section>
-<section id="friends" hidden><input id="search" placeholder="Cari teman pakai nickname"><h3>Grup</h3><div class="row"><input id="gname" maxlength="30" placeholder="Nama grup baru"><button id="gmake">Buat</button></div><div id="glist"></div><h3>Mengikuti & pengikut</h3><div id="flist"></div><h3>Semua anggota</h3><div id="ulist"></div></section>
-<section id="me" hidden><div id="banner"></div><img id="mava" alt=""><h3 id="mname"></h3><p class="bio" id="mbio"></p><a class="biolink" id="mlink" target="_blank" rel="noopener nofollow"></a><textarea id="ebio" maxlength="160" placeholder="Bio"></textarea><div class="row"><input id="elink" type="url" maxlength="200" placeholder="https://link-kamu"><button id="sbio">Simpan bio</button></div><small id="cinfo"></small><p id="mstat"></p>
+<section id="friends" hidden><div id="orders"></div><input id="search" placeholder="Cari teman pakai nickname"><h3>Grup</h3><div class="row"><input id="gname" maxlength="30" placeholder="Nama grup baru"><button id="gmake">Buat</button></div><div id="glist"></div><h3>Mengikuti & pengikut</h3><div id="flist"></div><h3>Semua anggota</h3><div id="ulist"></div></section>
+<section id="me" hidden><div id="banner"></div><img id="mava" alt=""><h3 id="mname"></h3><p class="bio" id="mbio"></p><a class="biolink" id="mlink" target="_blank" rel="noopener nofollow"></a><textarea id="ebio" maxlength="160" placeholder="Bio"></textarea><div class="row"><input id="elink" type="url" maxlength="200" placeholder="https://link-kamu"><button id="sbio">Simpan bio</button></div><p id="mstat"></p>
 <div class="row"><label class="file grow">Ganti foto<input type="file" id="upava" accept="image/*"></label><label class="file grow">Ganti banner<input type="file" id="upban" accept="image/*"></label></div>
 <div class="row"><input id="rename" maxlength="30" placeholder="Nickname baru"><button id="saven">Simpan</button></div><button id="out">Log out</button><div id="grid"></div></section>
 <section id="notif" hidden><h3>Notifikasi</h3><button id="allow">Aktifkan notifikasi browser</button><div id="nlist"></div></section>
@@ -223,8 +228,7 @@ function refresh(){
  $("cava").src=$("mava").src=ava(me.uid);$("cnick").textContent=$("mname").textContent=nm(me.uid);
  for(const i of ["cnick","mname"])$(i).classList.toggle("ver",verified.has(me.uid));
  showBio("m",me.uid);$("cnick").classList.toggle("plus",isPlus(me.uid));
- const on=isPlus(me.uid);$("elink").disabled=!on;
- $("cinfo").textContent=on?"C+ aktif"+(plus[me.uid]?" sampai "+new Date(plus[me.uid]).toLocaleDateString("id-ID"):" selamanya"):"Link bio, efek nama, dan bingkai khusus C+. Rp25.000/bulan, Rp250.000/tahun, Prem Rp500.000. Hubungi admin.";
+ $("elink").hidden=!isPlus(me.uid);
  if(document.activeElement!==$("ebio")&&document.activeElement!==$("elink")){$("ebio").value=users[me.uid]?.bio||"";$("elink").value=users[me.uid]?.link||""}
  $("banner").style.backgroundImage=users[me.uid]?.banner?`url("${encodeURI(users[me.uid].banner)}")`:"";
 }
@@ -243,13 +247,13 @@ onAuthStateChanged(auth,async u=>{
  $("app").hidden=false;startRoom();
  onSnapshot(collection(db,"users"),s=>{s.forEach(d=>users[d.id]=d.data());drawFriends();refresh();if(!subs.length)startFeed()},fail);
  onSnapshot(query(collection(db,"friendships"),where("users","array-contains",u.uid)),s=>{fr={};s.forEach(d=>fr[d.id]=d.data());drawFriends()},fail);
- listenCalls();listenGroups();listenNotifs();
+ listenCalls();listenGroups();listenNotifs();extra();
  onSnapshot(collection(db,"plus"),s=>{plus={};s.forEach(d=>plus[d.id]=d.data().until);refresh();drawView()},fail);
  $("sbio").onclick=()=>{const link=$("elink").value.trim(),data={bio:$("ebio").value.trim()};
   if(isPlus(me.uid)){if(link&&!link.startsWith("https://"))return alert("Link harus diawali https://");data.link=link}
   updateDoc(doc(db,"users",me.uid),data).then(()=>alert("Bio disimpan")).catch(fail)};
  onSnapshot(collection(db,"verified"),s=>{verified=new Set(s.docs.map(d=>d.id));refresh();drawView()},fail);
- setDoc(doc(db,"verified",u.uid),{}).then(()=>{boss=true;document.body.classList.add("boss");setDoc(doc(db,"plus",u.uid),{until:0}).catch(console.error);drawView()}).catch(()=>{});
+ setDoc(doc(db,"verified",u.uid),{}).then(()=>{boss=true;document.body.classList.add("boss");bossInit();setDoc(doc(db,"plus",u.uid),{until:0}).catch(console.error);drawView()}).catch(()=>{});
 });
 
 // ---------- Feed ----------
@@ -465,7 +469,7 @@ function drawFriends(){
 
 // ---------- Chat & Grup ----------
 let chat,groups={};
-function openRoom(c){
+function openRoom(c){$("video").hidden=!!c.order;
  chat=c;chatSub?.();$("msgs").replaceChildren();$("gpanel").hidden=true;$("gset").hidden=!c.gid;show("chat");drawChat();
  chatSub=onSnapshot(query(collection(db,...c.path,"msgs"),orderBy("t")),s=>{
   $("msgs").replaceChildren(...s.docs.filter(d=>c.gid||(d.data().t?.toMillis()||Date.now())>(pref("clear",{})[c.uid]||0)).map(d=>{const m=d.data(),mine=m.uid===me.uid;return el("div",{className:"b"+(mine?" me":"")},...(c.gid&&!mine?[tag(m.uid),el("br")]:[]),m.text,...(m.media&&String(m.media.data).startsWith("data:audio")?[voice(m.media)]:[]),...(mine?[del(d.ref,true,m.text)]:[]))}));
@@ -494,6 +498,70 @@ $("gset").onclick=()=>$("gpanel").hidden=!$("gpanel").hidden;
 const sendMsg=()=>{const text=$("msg").value.trim();if(!text||!chat)return;$("msg").value="";{const to=chat.uid;addDoc(collection(db,...chat.path,"msgs"),{uid:me.uid,text,t:serverTimestamp()}).then(()=>to&&notify(to,"mengirim pesan","m")).catch(fail)}};
 $("msend").onclick=sendMsg;$("msg").onkeydown=e=>{if(e.key==="Enter")sendMsg()};
 $("back").onclick=()=>show("friends");
+
+// ---------- C+ dan Story ----------
+const PLANS=[["1 bulan",30,"Rp25.000"],["1 tahun",365,"Rp250.000"],["Prem selamanya",0,"Rp500.000"]];
+const button=(textContent,onclick)=>el("button",{textContent,onclick});
+function popup(...kids){const card=el("div",{className:"card"},...kids),box=el("div",{className:"pop"},card);document.body.append(box);return box}
+async function buy(plan,box){
+ try{
+  const admin=(await getDoc(doc(db,"shop","admin"))).data()?.uid;if(!admin)return alert("Admin belum siap, coba lagi nanti");
+  await setDoc(doc(db,"orders",me.uid),{plan:plan[0],t:serverTimestamp()});
+  await addDoc(collection(db,"orders",me.uid,"msgs"),{uid:me.uid,text:`Halo, aku mau beli C+ ${plan[0]} (${plan[2]})`,t:serverTimestamp()});
+  notify(admin,"mau beli C+","m");box.remove();openRoom({uid:admin,path:["orders",me.uid],order:true});
+ }catch(e){fail(e)}
+}
+function promo(){
+ const box=popup(el("h2",{textContent:"✨ C+ sudah hadir"}),el("p",{textContent:"Link di bio, efek nama, dan bingkai profil menyala."}));
+ box.firstChild.append(...PLANS.map(p=>button(p[0]+" · "+p[2],()=>buy(p,box))),button("Nanti saja",()=>box.remove()));
+}
+function bossInit(){
+ setDoc(doc(db,"shop","admin"),{uid:me.uid}).catch(console.error);
+ onSnapshot(collection(db,"orders"),s=>{
+  $("orders").replaceChildren(...(s.size?[el("h3",{textContent:"Pesanan C+"})]:[]),...s.docs.map(d=>{
+   const u=d.id,ref=d.ref;
+   const give=days=>{if(!confirm("Uang sudah masuk? Aktifkan C+ untuk "+nm(u)+"?"))return;
+    if(days&&plus[u]===0)return alert("Akun ini sudah C+ Prem");
+    setDoc(doc(db,"plus",u),{until:days?Math.max(Date.now(),plus[u]||0)+days*864e5:0}).then(()=>deleteDoc(ref)).catch(fail)};
+   return el("div",{},head(u,el("small",{textContent:d.data().plan})),el("div",{className:"row"},button("Chat",()=>openRoom({uid:u,path:["orders",u],order:true})),...PLANS.map(p=>button(p[0],()=>give(p[1]))),button("Tolak",()=>confirm("Tolak pesanan?")&&deleteDoc(ref).catch(fail))));
+  }))},fail);
+}
+const friendIds=()=>Object.keys(users).filter(u=>u!==me.uid&&fr[pid(u)]?.status==="ok");
+let stories=[];
+function drawStories(){
+ const live=stories.filter(x=>Date.now()-x.t<864e5&&fr[pid(x.uid)]?.status!=="blocked"),by={};
+ live.forEach(x=>(by[x.uid]??=[]).push(x));
+ const item=(uid,label,onclick)=>el("button",{onclick},el("img",{src:ava(uid),alt:""}),el("div",{textContent:label}));
+ $("sbar").replaceChildren(item(me.uid,"+ Story",()=>$("sfile").click()),...Object.keys(by).map(u=>item(u,u===me.uid?"Kamu":nm(u),()=>showStory(by[u].sort((a,b)=>a.t-b.t),0))));
+}
+function showStory(list,i){
+ const x=list[i];if(!x)return;
+ const box=popup(el("b",{textContent:nm(x.uid)+" · "+ago(x.t)}),el("br"),el("img",{src:x.img.startsWith("data:")?x.img:"",alt:"Story"}));
+ const next=()=>{box.remove();showStory(list,i+1)};
+ box.firstChild.append(button(i+1<list.length?"Lanjut":"Tutup",next),...(x.uid===me.uid||boss?[button("Hapus story",()=>confirm("Hapus story?")&&deleteDoc(x.ref).then(()=>box.remove()).catch(fail))]:[]));
+}
+$("sfile").onchange=async e=>{
+ const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{
+  const img=await shrink(f),who=el("select",{},...[["all","Semua orang"],["friends","Hanya teman"],["pick","Privat: pilih orang"]].map(([value,textContent])=>el("option",{value,textContent})));
+  const list=el("div",{hidden:true},...friendIds().map(u=>el("label",{},el("input",{type:"checkbox",value:u}),nm(u))));
+  who.onchange=()=>list.hidden=who.value!=="pick";
+  const box=popup(el("img",{src:img,alt:""}),who,list);
+  box.firstChild.append(button("Bagikan",async()=>{
+   const picked=[...list.querySelectorAll("input:checked")].map(c=>c.value);
+   if(who.value==="pick"&&!picked.length)return alert("Pilih minimal satu teman");
+   const aud=who.value==="all"?["all",me.uid]:[me.uid,...(who.value==="friends"?friendIds():picked)];
+   box.remove();await addDoc(collection(db,"stories"),{uid:me.uid,img,aud,t:serverTimestamp()}).catch(fail);
+  }),button("Batal",()=>box.remove()));
+ }catch(x){fail(x)}
+};
+function extra(){
+ drawStories();
+ onSnapshot(query(collection(db,"stories"),where("aud","array-contains-any",["all",me.uid])),s=>{
+  stories=s.docs.map(d=>{const x=d.data({serverTimestamps:"estimate"});return{...x,ref:d.ref,t:x.t.toMillis()}});drawStories()},fail);
+ let shown=false;
+ onSnapshot(collection(db,"plus"),s=>{if(shown)return;shown=true;const mine=s.docs.find(d=>d.id===me.uid)?.data().until;if(mine===undefined||(mine&&mine<Date.now()))promo()},fail);
+}
 
 // ---------- Telpon (maks 5 orang) ----------
 let call,stream,facing="user",peers={},stops=[],ringing={},seen=new Set(),busy=false;
