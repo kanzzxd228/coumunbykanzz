@@ -148,6 +148,9 @@ img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.pl
 .music{flex-wrap:wrap}.music input[type=range],.music input[type=url]{flex:1 1 100%;padding:6px}.spot{width:100%;height:80px;border:0;border-radius:12px}
 .music input[type=search]{flex:1;min-width:0;padding:6px}.hits{flex:1 1 100%;max-height:180px;overflow:auto}.hits button,.music .picked{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;padding:5px}.trk{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#1f1f1f;border-radius:14px;padding:8px;margin:8px 0;text-align:left;font-size:12px}.trk audio{flex:1 1 100%;height:34px}.trk a{color:#7dd3fc}
 .trk iframe{width:100%;min-width:200px;aspect-ratio:16/9;min-height:200px;border:0;border-radius:10px}.hits img{object-fit:cover;border-radius:6px}
+.igp{position:relative;cursor:pointer}.igp>img.pic{display:block}
+.igp .lbl{position:absolute;left:8px;bottom:8px;max-width:75%;background:#000a;color:#fff;border-radius:14px;padding:3px 10px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.igp .spk{position:absolute;right:8px;bottom:8px;background:#000a;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -288,7 +291,7 @@ function makeCard(id,p){
  if(okTrack(p.track))body.append(trackEl(p.track));
  if(p.video)body.append(videoEl(p.video,p.music));else if(p.music?.startsWith("data:"))body.append(el("small",{textContent:"🎵 Lagu"}),voice({data:p.music,d:15}));
  body.append(el("div",{className:"act"},like,el("button",{ariaLabel:"Komentar",onclick:()=>box.hidden=!box.hidden},icon("M4 12a8 8 0 114 7l-4 1 1-4z"),ccount)),box);
- const node=el("article",{},pic(p.uid),body);node.dataset.u=p.uid;node.hidden=fr[pid(p.uid)]?.status==="blocked";
+ igSong(body,p);const node=el("article",{},pic(p.uid),body);node.dataset.u=p.uid;node.hidden=fr[pid(p.uid)]?.status==="blocked";
  return{node,like,count};
 }
 function shrink(file,max=900){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=el("canvas",{width:i.width*k,height:i.height*k});c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};i.onerror=()=>no(Error("Foto tidak bisa dibaca"));i.src=URL.createObjectURL(file)})}
@@ -370,6 +373,20 @@ function voice(m){
  a.onended=()=>{a.currentTime=0;time.textContent=m.d?mmss(m.d):"suara"};
  const box=el("div",{className:"vn"},btn,el("span",{className:"wave"},...bars),time);players.set(m.data,box);return box;
 }
+let soundOn=false,igNow=null;
+const igPlay=x=>{if(igNow&&igNow!==x)igNow.a.pause();igNow=x;if(soundOn)x.a.play().catch(()=>{soundOn=false;x.spk.textContent="🔇"});else x.a.pause();x.spk.textContent=soundOn?"🔊":"🔇"};
+const igWatch=new IntersectionObserver(list=>list.forEach(e=>{const x=e.target.ig;if(e.intersectionRatio>=.6)igPlay(x);else{x.a.pause();if(igNow===x)igNow=null}}),{threshold:[0,.6]});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)igNow?.a.pause()});
+function igSong(body,p){
+ const img=body.querySelector("img.pic"),t=p.track&&!p.track.yt&&okTrack(p.track)?p.track:null,src=p.music?.startsWith("data:")?p.music:t?.p;
+ if(!img||!src)return;
+ body.querySelectorAll(".trk,.vn").forEach(x=>x.remove());[...body.querySelectorAll("small")].filter(x=>x.textContent==="🎵 Lagu").forEach(x=>x.remove());
+ const a=new Audio(src);a.preload="none";const at=+(src.startsWith("https:")&&src.split("#t=")[1])||0;a.onended=()=>{a.currentTime=at;a.play().catch(()=>{})};
+ const spk=el("span",{className:"spk",textContent:"🔇",role:"button",ariaLabel:"Suara"}),box=el("div",{className:"igp"});
+ img.replaceWith(box);box.append(img,el("span",{className:"lbl",textContent:"🎵 "+(t?t.n+" · "+t.a:"Lagu")}),spk);
+ box.ig={a,spk};box.onclick=()=>{soundOn=!(soundOn&&!a.paused);igPlay(box.ig)};igWatch.observe(box);
+ if(t)box.after(el("small",{},el("a",{href:t.u,target:"_blank",rel:"noopener",textContent:"Apple Music",style:"color:#888"})));
+}
 function postRow(p){
  const body=el("div",{},tag(p.uid),el("small",{textContent:" "+ago(p.t)}),el("p",{textContent:p.text||""}));
  if(p.video)body.append(videoEl(p.video,p.music));else if(p.music?.startsWith("data:"))body.append(voice({data:p.music,d:15}));
@@ -381,7 +398,7 @@ function postRow(p){
   else if(m.type==="video")body.append(el("video",{src:m.data,controls:true,playsInline:true}));
   else if(m.type==="audio")body.append(voice(m));
  }
- return el("article",{},pic(p.uid),body);
+ igSong(body,p);return el("article",{},pic(p.uid),body);
 }
 const pref=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch(e){return def}};
 const setPref=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
