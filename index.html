@@ -120,6 +120,9 @@ article video,article img.pic{max-width:100%;max-height:420px;border-radius:14px
 .vn{display:flex;align-items:center;gap:10px;width:230px;max-width:100%;padding:4px 0}
 .vn .pp{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:50%;background:#fff;color:#111;font-size:14px;opacity:1;padding:0}
 .vn .wave{flex:1;display:flex;align-items:center;gap:2px;height:28px}.vn i{flex:1;background:currentColor;opacity:.35;border-radius:2px}.vn i.on{opacity:1}.vn small{font-size:11px;min-width:30px}
+body.inchat nav{display:none}body.inchat{overflow:hidden}body.inchat main{padding-bottom:0}
+body.inchat #chat{display:flex;flex-direction:column;height:calc(100vh - 68px);height:calc(100dvh - 68px);padding-bottom:env(safe-area-inset-bottom)}
+body.inchat #msgs{flex:1;height:auto;min-height:0}#gpanel{max-height:35vh;overflow:auto;flex:none}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -179,7 +182,8 @@ $("go").onclick=async()=>{try{
 $("new").onclick=()=>{show("home");scrollTo(0,0);$("text").focus()};
 $("out").onclick=async()=>{await signOut(auth);location.reload()};
 document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));
-function show(v){for(const s of ["home","friends","chat","me","room","notif"])$(s).hidden=s!==v;
+function show(v){document.body.classList.toggle("inchat",v==="chat");if(v==="chat")scrollTo(0,0);
+ for(const s of ["home","friends","chat","me","room","notif"])$(s).hidden=s!==v;
  if(v==="me")drawMe();
  document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
 const pid=u=>[me.uid,u].sort().join("_");
