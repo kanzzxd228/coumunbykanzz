@@ -116,6 +116,7 @@ article video,article img.pic{max-width:100%;max-height:420px;border-radius:14px
 #vact button[data-i="mute"]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16V11a6 6 0 0112 0v5l2 2H4zM3 3l18 18'/%3E%3C/svg%3E")}
 #vact button[data-i="clear"]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'/%3E%3C/svg%3E")}
 #vact button[data-i="copy"]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 9h11v11H9zM5 15V4h11'/%3E%3C/svg%3E")}
+.b audio{display:block;max-width:230px;width:100%}.b button{display:block;border:0;padding:2px 0;font-size:11px;color:inherit;opacity:.7}.tool.rec{background:#da373c!important}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -139,7 +140,7 @@ article video,article img.pic{max-width:100%;max-height:420px;border-radius:14px
 <section id="chat" hidden>
  <div class="row"><button id="back">Kembali</button><b class="grow" id="cname"></b><button id="voice">Telpon</button><button id="video">Video</button><button id="gset" hidden>Anggota</button></div><div id="gpanel" hidden></div>
  <div id="msgs"></div>
- <div class="row"><input id="msg" placeholder="Tulis pesan" maxlength="1000"><button class="pri" id="msend">Kirim</button></div>
+ <div class="row"><button class="tool" id="crec" aria-label="Pesan suara" title="Pesan suara"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></button><input id="msg" placeholder="Tulis pesan" maxlength="1000"><button class="pri" id="msend">Kirim</button></div>
 </section>
 </main>
 <nav><button data-v="home" class="on" aria-label="Beranda"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg></button><button data-v="room" aria-label="Free Room"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 114 7l-4 1 1-4z"/></svg></button><button id="new" aria-label="Posting baru"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-v="friends" aria-label="Teman"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/></svg></button><button data-v="me" aria-label="Profil"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-6 15-6 16 0"/></svg></button></nav>
@@ -271,7 +272,7 @@ $("saven").onclick=()=>{const name=$("rename").value.trim();if(name){save({name}
 // ---------- Free Room ----------
 function startRoom(){
  onSnapshot(query(collection(db,"room"),orderBy("t"),limitToLast(50)),s=>{
-  $("rmsgs").replaceChildren(...s.docs.filter(d=>fr[pid(d.data().uid)]?.status!=="blocked").map(d=>postRow(d.data())));$("rmsgs").scrollTop=1e9},fail);
+  $("rmsgs").replaceChildren(...s.docs.filter(d=>fr[pid(d.data().uid)]?.status!=="blocked").map(d=>{const row=postRow(d.data()),mine=d.data().uid===me.uid;row.lastChild.append(del(d.ref,mine));return row}));$("rmsgs").scrollTop=1e9},fail);
 }
 let media=null,recorder;
 const readData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
@@ -282,15 +283,24 @@ $("rfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)
   if(type==="video"&&f.size>650000)return alert("Video terlalu besar (maks 650 KB, sekitar beberapa detik)");
   setMedia({type,data:type==="video"?await readData(f):await shrink(f)});
  }catch(x){fail(x)}};
-$("rrec").onclick=async()=>{
+async function record(btn,done){
  if(recorder)return recorder.stop();
  try{
   const mic=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[],r=new MediaRecorder(mic,{audioBitsPerSecond:24000});
   recorder=r;const timer=setTimeout(()=>r.state==="recording"&&r.stop(),60000);
   r.ondataavailable=e=>parts.push(e.data);
-  r.onstop=async()=>{clearTimeout(timer);recorder=null;mic.getTracks().forEach(t=>t.stop());$("rrec").classList.remove("rec");setMedia({type:"audio",data:await readData(new Blob(parts,{type:r.mimeType}))})};
-  r.start();$("rrec").classList.add("rec");$("rinfo").textContent="Merekam… tekan lagi untuk selesai (maks 60 detik)";
- }catch(x){fail(x)}};
+  r.onstop=async()=>{clearTimeout(timer);recorder=null;mic.getTracks().forEach(t=>t.stop());btn.classList.remove("rec");done({type:"audio",data:await readData(new Blob(parts,{type:r.mimeType}))})};
+  r.start();btn.classList.add("rec");
+ }catch(x){fail(x)}
+}
+$("rrec").onclick=()=>{record($("rrec"),setMedia);if(!recorder)$("rinfo").textContent="Merekam… tekan lagi untuk selesai (maks 60 detik)"};
+let recTarget;
+$("crec").onclick=()=>{
+ if(!recorder&&chat)recTarget={path:chat.path,to:chat.uid};
+ record($("crec"),media=>{const {path,to}=recTarget;
+  if(media.data.length>900000)return alert("Rekaman terlalu besar");
+  addDoc(collection(db,...path,"msgs"),{uid:me.uid,text:"",media,t:serverTimestamp()}).then(()=>to&&notify(to,"mengirim pesan suara","m")).catch(fail)});
+};
 const sendRoom=async()=>{const text=$("rmsg").value.trim(),m=media;if(!text&&!m)return;
  if(m&&m.data.length>900000)return alert("File terlalu besar");
  $("rmsg").value="";setMedia(null);await addDoc(collection(db,"room"),{uid:me.uid,text,...(m?{media:m}:{}),t:serverTimestamp()}).catch(fail)};
@@ -398,7 +408,7 @@ let chat,groups={};
 function openRoom(c){
  chat=c;chatSub?.();$("msgs").replaceChildren();$("gpanel").hidden=true;$("gset").hidden=!c.gid;show("chat");drawChat();
  chatSub=onSnapshot(query(collection(db,...c.path,"msgs"),orderBy("t")),s=>{
-  $("msgs").replaceChildren(...s.docs.filter(d=>c.gid||(d.data().t?.toMillis()||Date.now())>(pref("clear",{})[c.uid]||0)).map(d=>{const m=d.data(),mine=m.uid===me.uid;return el("div",{className:"b"+(mine?" me":"")},...(c.gid&&!mine?[tag(m.uid),el("br")]:[]),m.text)}));
+  $("msgs").replaceChildren(...s.docs.filter(d=>c.gid||(d.data().t?.toMillis()||Date.now())>(pref("clear",{})[c.uid]||0)).map(d=>{const m=d.data(),mine=m.uid===me.uid;return el("div",{className:"b"+(mine?" me":"")},...(c.gid&&!mine?[tag(m.uid),el("br")]:[]),m.text,...(m.media&&String(m.media.data).startsWith("data:audio")?[el("audio",{src:m.media.data,controls:true})]:[]),...(mine?[del(d.ref,true)]:[]))}));
   $("msgs").scrollTop=1e9},fail);
 }
 const openChat=uid=>openRoom({uid,path:["friendships",pid(uid)]});
