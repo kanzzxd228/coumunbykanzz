@@ -294,7 +294,7 @@ function makeCard(id,p){
 function shrink(file,max=900){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=el("canvas",{width:i.width*k,height:i.height*k});c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};i.onerror=()=>no(Error("Foto tidak bisa dibaca"));i.src=URL.createObjectURL(file)})}
 const postSong=musicPicker();$("picked").parentElement.after(postSong.node);
 $("send").onclick=async()=>{try{
- const text=$("text").value.trim(),f=$("photo").files[0]||$("cam").files[0];if(!text&&!f)return;
+ const text=$("text").value.trim(),f=$("photo").files[0]||$("cam").files[0];if(!text&&!f&&!postSong.track())return alert("Tulis sesuatu, pilih foto, atau tekan Pakai lagu ini dulu");
  $("send").disabled=true;
  const spot=postSong.spot(),songJob=postSong.make(),shot=f?await visual(f):{img:""},data=fits({...shot,music:await songJob,spot,track:postSong.track()});
  await addDoc(collection(db,"posts"),{uid:me.uid,text,...data,likes:[],t:serverTimestamp()});
@@ -535,13 +535,20 @@ function musicPicker(){
  const q=el("input",{type:"search",placeholder:"Cari judul atau penyanyi"}),hits=el("div",{className:"hits"}),chosen=el("div",{style:"flex:1 1 100%"});let track=null;
  const clear=()=>{track=null;q.value="";hits.replaceChildren();chosen.replaceChildren()};
  async function pick(id,name){
-  hits.replaceChildren();track={yt:id,n:name,s:0};
-  const prev=el("div",{className:"trk"}),bar=el("input",{type:"range",min:0,max:0,value:0,ariaLabel:"Mulai lagu dari"}),info=el("small",{textContent:"Geser untuk pilih bagian lagu"});
-  const show=()=>prev.replaceChildren(ytFrame(id,track.s,true));
-  bar.oninput=()=>info.textContent="Mulai dari "+mmss(+bar.value);bar.onchange=()=>{track.s=+bar.value;show()};
-  chosen.replaceChildren(el("div",{className:"picked"},"✓ "+name,el("button",{type:"button",textContent:"✕",onclick:clear})),prev,info,bar);show();
+  hits.replaceChildren();track=null;const draft={yt:id,n:name,s:0};let max=600;
+  const prev=el("div",{className:"trk"}),bar=el("input",{type:"range",min:0,max,value:0,ariaLabel:"Mulai lagu dari"});
+  const num=label=>el("input",{type:"number",min:0,value:0,inputMode:"numeric",ariaLabel:label}),mm=num("Menit"),ss=num("Detik");
+  const set=v=>{draft.s=Math.min(max,Math.max(0,Math.floor(v)||0));bar.value=draft.s;mm.value=Math.floor(draft.s/60);ss.value=draft.s%60};
+  const show=()=>prev.replaceChildren(ytFrame(id,draft.s,true));
+  bar.oninput=()=>set(+bar.value);bar.onchange=show;
+  mm.onchange=ss.onchange=()=>{set(mm.value*60+ +ss.value);show()};
+  const done=()=>{track={...draft};chosen.replaceChildren(el("div",{className:"picked"},"✓ "+name+" · mulai "+mmss(track.s),
+   el("button",{type:"button",textContent:"Ubah",onclick:()=>pick(id,name)}),el("button",{type:"button",textContent:"✕",onclick:clear})))};
+  chosen.replaceChildren(el("b",{textContent:name}),prev,bar,el("div",{className:"music"},"Mulai menit",mm,"detik",ss),
+   el("button",{type:"button",className:"pri",textContent:"✓ Pakai lagu ini",style:"width:100%",onclick:done}),el("button",{type:"button",textContent:"Batal",style:"width:100%",onclick:clear}));
+  show();
   try{const m=(await yt("videos",{part:"contentDetails",id}))[0].contentDetails.duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
-   bar.max=Math.max(0,(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)-15)}catch(e){console.error(e)}
+   max=Math.max(0,(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)-1);bar.max=max}catch(e){console.error(e)}
  }
  const search=async()=>{const term=q.value.trim();if(!term)return;hits.textContent="Mencari…";
   try{const list=await yt("search",{part:"snippet",type:"video",videoCategoryId:"10",videoEmbeddable:"true",safeSearch:"strict",maxResults:8,q:term});
