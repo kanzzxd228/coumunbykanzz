@@ -210,7 +210,7 @@ img.t4{padding:3px;background:conic-gradient(#0a66c2,#7dd3fc,#1d9bf0,#e0f2fe,#1d
 <section id="chat" hidden>
  <div class="row"><button id="back" aria-label="Kembali" title="Kembali">Kembali</button><b class="grow" id="cname"></b><button id="voice">Telpon</button><button id="video" aria-label="Video call" title="Video call">Video</button><button id="gset" aria-label="Anggota" title="Anggota" hidden>Anggota</button></div><div id="gpanel" hidden></div>
  <div id="msgs"></div>
- <div class="row"><button class="tool" id="crec" aria-label="Pesan suara" title="Pesan suara"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></button><input id="msg" placeholder="Tulis pesan" maxlength="1000"><button class="pri" id="msend">Kirim</button></div>
+ <div class="row"><button class="tool" id="crec" aria-label="Pesan suara" title="Pesan suara"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></button><label class="tool" id="aimg" title="Kirim foto" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/></svg><input type="file" id="afile" accept="image/*"></label><input id="msg" placeholder="Tulis pesan" maxlength="1000"><button class="pri" id="msend">Kirim</button></div>
 </section>
 </main>
 <nav><button data-v="home" class="on" aria-label="Beranda"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg></button><button data-v="room" aria-label="Free Room"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 114 7l-4 1 1-4z"/></svg></button><button id="new" aria-label="Posting baru"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-v="friends" aria-label="Chat teman"><svg viewBox="0 0 24 24"><path d="M21 3L3 10l7 3 3 7zM10 13l11-10"/></svg></button><button data-v="me" aria-label="Profil"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-6 15-6 16 0"/></svg></button></nav>
@@ -560,10 +560,10 @@ function drawFriends(){
 
 // ---------- Chat & Grup ----------
 let chat,groups={};
-function openRoom(c){$("video").hidden=!!c.order;
+function openRoom(c){$("video").hidden=!!c.order;$("msg").parentElement.hidden=!!c.order&&!boss;$("aimg").hidden=!c.order||!boss;
  chat=c;chatSub?.();$("msgs").replaceChildren();$("gpanel").hidden=true;$("gset").hidden=!c.gid;show("chat");drawChat();
  chatSub=onSnapshot(query(collection(db,...c.path,"msgs"),orderBy("t")),s=>{
-  $("msgs").replaceChildren(...s.docs.filter(d=>c.gid||(d.data().t?.toMillis()||Date.now())>(pref("clear",{})[c.uid]||0)).map(d=>{const m=d.data(),mine=m.uid===me.uid;return el("div",{className:"b"+(mine?" me":"")},...(c.gid&&!mine?[tag(m.uid),el("br")]:[]),...(m.story?[el("div",{className:"quote"},...(String(m.story.img).startsWith("data:image")?[el("img",{src:m.story.img,alt:""})]:[]),el("div",{},el("b",{textContent:m.story.label}),el("div",{textContent:m.story.text||"Foto"})))]:[]),m.text,...(m.media&&String(m.media.data).startsWith("data:audio")?[voice(m.media)]:[]),...(mine?[del(d.ref,true,m.text)]:[]))}));
+  $("msgs").replaceChildren(...s.docs.filter(d=>c.gid||(d.data().t?.toMillis()||Date.now())>(pref("clear",{})[c.uid]||0)).map(d=>{const m=d.data(),mine=m.uid===me.uid;return el("div",{className:"b"+(mine?" me":"")},...(c.gid&&!mine?[tag(m.uid),el("br")]:[]),...(m.story?[el("div",{className:"quote"},...(String(m.story.img).startsWith("data:image")?[el("img",{src:m.story.img,alt:""})]:[]),el("div",{},el("b",{textContent:m.story.label}),el("div",{textContent:m.story.text||"Foto"})))]:[]),m.text,...(m.media&&String(m.media.data).startsWith("data:image")?[el("img",{src:m.media.data,alt:"Foto",style:"display:block;max-width:220px;width:100%;border-radius:10px"})]:[]),...(m.media&&String(m.media.data).startsWith("data:audio")?[voice(m.media)]:[]),...(mine?[del(d.ref,true,m.text)]:[]))}));
   $("msgs").scrollTop=1e9},fail);
 }
 const openChat=uid=>openRoom({uid,path:["friendships",pid(uid)]});
@@ -717,13 +717,22 @@ async function buy(plan,box){
  try{
   const admin=(await getDoc(doc(db,"shop","admin"))).data()?.uid;if(!admin)return alert("Admin belum siap, coba lagi nanti");
   await setDoc(doc(db,"orders",me.uid),{plan:plan[0],t:serverTimestamp()});
-  await addDoc(collection(db,"orders",me.uid,"msgs"),{uid:me.uid,text:`Halo, aku mau beli C+ ${plan[0]} (${plan[2]})`,t:serverTimestamp()});
-  notify(admin,"mau beli C+","m");box.remove();openRoom({uid:admin,path:["orders",me.uid],order:true});
+  await setDoc(doc(db,"orders",me.uid,"msgs","req"),{uid:me.uid,text:`Halo, aku mau beli C+ ${plan[0]} (${plan[2]})`,t:serverTimestamp()});
+  notify(admin,"mau beli C+","m");box.remove();adminChat();openRoom({uid:admin,path:["orders",me.uid],order:true});
  }catch(e){fail(e)}
 }
 function promo(){
  const box=popup(el("h2",{textContent:"✨ C+ sudah hadir"}),el("p",{textContent:"Link di bio, efek nama, dan bingkai profil menyala."}));
  box.firstChild.append(...PLANS.map(p=>button(p[0]+" · "+p[2],()=>buy(p,box))),button("Nanti saja",()=>box.remove()));
+}
+$("afile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||!chat?.order)return;const {path,uid}=chat;
+ try{await addDoc(collection(db,...path,"msgs"),{uid:me.uid,text:"",media:{type:"image",data:await shrink(f,1100)},t:serverTimestamp()});notify(uid,"mengirim foto","m")}catch(x){fail(x)}};
+async function adminChat(){
+ try{
+  if(!(await getDoc(doc(db,"orders",me.uid,"msgs","req"))).exists())return;
+  const admin=(await getDoc(doc(db,"shop","admin"))).data()?.uid;if(!admin||admin===me.uid||$("achat"))return;
+  $("orders").after(el("button",{id:"achat",className:"nav-row",textContent:"💬 Pesan dari admin (C+)",onclick:()=>openRoom({uid:admin,path:["orders",me.uid],order:true})}));
+ }catch(e){console.error(e)}
 }
 function bossInit(){
  setDoc(doc(db,"shop","admin"),{uid:me.uid}).catch(console.error);
@@ -809,6 +818,7 @@ async function storyEditor(files){
  }catch(x){fail(x)}
 }
 function extra(){
+ adminChat();
  onSnapshot(collection(db,"plus"),s=>{tiers={};s.forEach(d=>tiers[d.id]=d.data().tier||1);refresh()},fail);
  drawStories();
  onSnapshot(query(collection(db,"stories"),where("aud","array-contains-any",["all",me.uid])),s=>{
