@@ -815,7 +815,7 @@ function extra(){
 let tiers={};
 const tierOf=u=>!isPlus(u)?0:plus[u]===0?3:tiers[u]||1;
 const NAMES={emas:["#f6c945","#fff1a8"],pink:["#f472b6","#fbcfe8"],biru:["#60a5fa","#a5f3fc"],hijau:["#4ade80","#bbf7d0"],ungu:["#a78bfa","#f0abfc"]};
-for(const id of ["mava","vava"]){const w=el("span",{className:"fw"});$(id).replaceWith(w);w.append($(id))}
+for(const id of ["mava","vava"]){const img=$(id),w=el("span",{className:"fw"});img.replaceWith(w);w.append(img)}
 $("mname").after(el("div",{id:"mcp",className:"cp",textContent:"C+",hidden:true}));$("vname").after(el("div",{id:"vcp",className:"cp",textContent:"C+",hidden:true}));
 function paint(node,uid,isName){
  const t=tierOf(uid),u=users[uid]||{};
