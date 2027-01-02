@@ -169,6 +169,18 @@ img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.pl
 .mc .pg{height:3px;background:#fff3;border-radius:3px;margin:6px 0 4px}.mc .pg i{display:block;height:100%;width:0;background:#fff;border-radius:3px}.mc a{color:#c4b5fd}
 #thumbs{display:flex;gap:6px;overflow-x:auto}#thumbs>div{position:relative;flex:none}#thumbs img,#thumbs video{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block}#thumbs button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:22px;height:22px;padding:0;background:#000c;color:#fff;font-size:11px}
 #call #share{width:56px;height:56px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center}#share::before{content:"";width:26px;height:26px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18v12H3zM8 21h8M12 14V8M9 11l3-3 3 3'/%3E%3C/svg%3E")}
+.fw{display:inline-block;position:relative;margin-top:-48px}.fw>img#mava,.fw>img#vava{width:96px;height:96px;border-radius:50%;object-fit:cover;margin:0;display:block;position:relative}
+.fw.t2::before,.fw.t2::after,.fw.t3::before,.fw.t3::after{content:"";position:absolute;top:24px;width:38px;height:38px;background:center/contain no-repeat}
+.fw.t2::before{right:90%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='%23d4a017' stroke='%23fff3b0' stroke-width='1'%3E%3Cpath d='M58 40C40 44 12 34 3 6c14 10 30 10 44 16 8 4 11 11 11 18z'/%3E%3Cpath d='M56 46C40 52 20 46 12 30c13 8 28 6 44 16z'/%3E%3Cpath d='M56 50C45 58 30 55 23 44c10 5 20 2 33 6z'/%3E%3C/g%3E%3C/svg%3E")}.fw.t2::after{left:90%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg transform='matrix(-1 0 0 1 60 0)' fill='%23d4a017' stroke='%23fff3b0' stroke-width='1'%3E%3Cpath d='M58 40C40 44 12 34 3 6c14 10 30 10 44 16 8 4 11 11 11 18z'/%3E%3Cpath d='M56 46C40 52 20 46 12 30c13 8 28 6 44 16z'/%3E%3Cpath d='M56 50C45 58 30 55 23 44c10 5 20 2 33 6z'/%3E%3C/g%3E%3C/svg%3E")}
+.fw.t3::before,.fw.t3::after{top:-4px;width:86px;height:86px;filter:drop-shadow(0 0 8px #ffd700);animation:wing 1.8s ease-in-out infinite alternate}
+.fw.t3::before{right:86%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='%23ffcc00' stroke='%23fff3b0' stroke-width='1'%3E%3Cpath d='M58 40C40 44 12 34 3 6c14 10 30 10 44 16 8 4 11 11 11 18z'/%3E%3Cpath d='M56 46C40 52 20 46 12 30c13 8 28 6 44 16z'/%3E%3Cpath d='M56 50C45 58 30 55 23 44c10 5 20 2 33 6z'/%3E%3C/g%3E%3C/svg%3E")}.fw.t3::after{left:86%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg transform='matrix(-1 0 0 1 60 0)' fill='%23ffcc00' stroke='%23fff3b0' stroke-width='1'%3E%3Cpath d='M58 40C40 44 12 34 3 6c14 10 30 10 44 16 8 4 11 11 11 18z'/%3E%3Cpath d='M56 46C40 52 20 46 12 30c13 8 28 6 44 16z'/%3E%3Cpath d='M56 50C45 58 30 55 23 44c10 5 20 2 33 6z'/%3E%3C/g%3E%3C/svg%3E")}@keyframes wing{to{transform:translateY(-6px)}}
+img.t1,img.t2{padding:3px;background:#d4a017!important;box-shadow:none!important;animation:none!important}
+img.t3{padding:3px;background:conic-gradient(#7a5200,#fff6b0,#d4a017,#fffbe0,#b8860b,#fff6b0,#7a5200)!important;box-shadow:0 0 16px #ffd700!important;animation:gleam 1.6s ease-in-out infinite alternate!important}
+@keyframes gleam{to{filter:brightness(1.3)}}
+.plus.nc{background-image:linear-gradient(90deg,var(--c),var(--c2),var(--c))!important;animation:none!important}.plus.nc.t3{background-image:linear-gradient(90deg,var(--c),#fff,var(--c2),#fff,var(--c))!important;animation:shine 2.5s linear infinite!important}
+.cp{display:inline-block;font-weight:800;color:#ffd700;border:1px solid #ffd700;border-radius:10px;padding:0 10px;margin-bottom:6px}
+#set{text-align:left;background:#181818;border-radius:16px;padding:12px}#set select{width:100%;background:#222;color:#fff;border-radius:10px;padding:9px;font:inherit}
+.quote{display:flex;gap:8px;align-items:center;background:#0004;border-left:3px solid #25d366;border-radius:8px;padding:4px 8px;margin-bottom:4px;font-size:11px}.quote img{width:36px;height:48px;object-fit:cover;border-radius:4px}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -183,7 +195,7 @@ img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.pl
  <div class="row"><label class="file">Galeri<input type="file" id="photo" accept="image/*,video/*" multiple></label><label class="file">Kamera<input type="file" id="cam" accept="image/*,video/*" capture="environment"></label><small class="grow" id="picked"></small><button class="pri" id="send">Posting</button></div><div id="thumbs"></div></div>
  <div id="feed"></div>
 </section>
-<section id="friends" hidden><div id="orders"></div><input id="search" placeholder="Cari teman pakai nickname"><h3>Grup</h3><div class="row"><input id="gname" maxlength="30" placeholder="Nama grup baru"><button id="gmake">Buat</button></div><div id="glist"></div><h3>Mengikuti & pengikut</h3><div id="flist"></div><h3>Semua anggota</h3><div id="ulist"></div></section>
+<section id="friends" hidden><div id="orders"></div><input id="search" placeholder="Cari teman pakai nickname"><h3>Grup</h3><div class="row"><input id="gname" maxlength="30" placeholder="Nama grup baru"><button id="gmake">Buat</button></div><div id="glist"></div><h3>Chat teman</h3><div id="flist"></div><h3>Semua anggota</h3><div id="ulist"></div></section>
 <section id="me" hidden><div id="banner"></div><img id="mava" alt=""><h3 id="mname"></h3><p class="bio" id="mbio"></p><a class="biolink" id="mlink" target="_blank" rel="noopener nofollow"></a><textarea id="ebio" maxlength="160" placeholder="Bio"></textarea><div class="row"><input id="elink" type="url" maxlength="200" placeholder="https://link-kamu"><button id="sbio">Simpan bio</button></div><p id="mstat"></p>
 <div class="row"><label class="file grow">Ganti foto<input type="file" id="upava" accept="image/*"></label><label class="file grow">Ganti banner<input type="file" id="upban" accept="image/*"></label></div>
 <div class="row"><input id="rename" maxlength="30" placeholder="Nickname baru"><button id="saven">Simpan</button></div><button id="out">Log out</button><div id="grid"></div></section>
@@ -195,7 +207,7 @@ img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.pl
  <div class="row"><button class="tool" id="crec" aria-label="Pesan suara" title="Pesan suara"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3"/></svg></button><input id="msg" placeholder="Tulis pesan" maxlength="1000"><button class="pri" id="msend">Kirim</button></div>
 </section>
 </main>
-<nav><button data-v="home" class="on" aria-label="Beranda"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg></button><button data-v="room" aria-label="Free Room"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 114 7l-4 1 1-4z"/></svg></button><button id="new" aria-label="Posting baru"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-v="friends" aria-label="Teman"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/></svg></button><button data-v="me" aria-label="Profil"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-6 15-6 16 0"/></svg></button></nav>
+<nav><button data-v="home" class="on" aria-label="Beranda"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg></button><button data-v="room" aria-label="Free Room"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 114 7l-4 1 1-4z"/></svg></button><button id="new" aria-label="Posting baru"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-v="friends" aria-label="Chat teman"><svg viewBox="0 0 24 24"><path d="M21 3L3 10l7 3 3 7zM10 13l11-10"/></svg></button><button data-v="me" aria-label="Profil"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-6 15-6 16 0"/></svg></button></nav>
 </div>
 <div id="view" hidden><div><div class="row"><button id="vclose">Kembali</button></div><div id="vban"></div><img class="big" id="vava" alt=""><h3 id="vname"></h3><p class="bio" id="vbio"></p><a class="biolink" id="vlink" target="_blank" rel="noopener nofollow"></a><div class="row" id="vact" style="justify-content:center"></div><div id="vgrid"></div></div></div>
 <div id="crop" hidden><p>Geser foto, atur zoom</p><canvas id="ccv"></canvas><input type="range" id="zoom" min="1" max="4" step="0.01"><div class="row" style="justify-content:center"><button id="ccancel">Batal</button><button class="pri" id="cok">Pakai</button></div></div>
@@ -481,15 +493,16 @@ function drawView(){
  if(u2===me.uid)return $("vact").replaceChildren();
  const f=fr[pid(u2)],blockedNow=f?.status==="blocked",box=follow(u2);
  if(!blockedNow)box.lastChild.remove();
+ const moved=[...box.querySelectorAll("button")].filter(b=>/^Berhenti/.test(b.textContent));moved.forEach(b=>b.remove());
  const btn=(textContent,onclick)=>el("button",{textContent,onclick});
- const more=btn("Lainnya",()=>{menuOpen=!menuOpen;drawView()}),items=[];
+ const more=btn("Lainnya",()=>{menuOpen=!menuOpen;drawView()}),items=[...moved];
  if(!blockedNow){
   items.push(btn(isMuted(u2)?"Bunyikan lagi":"Senyap",()=>{const m=pref("mute",[]);setPref("mute",isMuted(u2)?m.filter(x=>x!==u2):[...m,u2]);drawView()}));
   if(f?.status==="ok")items.push(btn("Bersihkan obrolan",()=>{if(confirm("Bersihkan obrolan di perangkat ini?"))setPref("clear",{...pref("clear",{}),[u2]:Date.now()})}));
   items.push(btn("Salin nama",()=>navigator.clipboard.writeText(nm(u2)).catch(fail)));
   items.push(btn("Blokir",()=>{if(confirm("Blokir "+nm(u2)+"?"))setDoc(doc(db,"friendships",pid(u2)),{users:pid(u2).split("_"),from:me.uid,status:"blocked"}).catch(fail)}));
  }
- if(boss){const pl=doc(db,"plus",u2),give=days=>days&&plus[u2]===0?alert("Akun ini sudah C+ Prem"):confirm("Pembayaran sudah diterima?")&&setDoc(pl,{until:days?Math.max(Date.now(),plus[u2]||0)+days*864e5:0}).catch(fail);
+ if(boss){const pl=doc(db,"plus",u2),give=days=>days&&plus[u2]===0?alert("Akun ini sudah C+ Prem"):confirm("Pembayaran sudah diterima?")&&setDoc(pl,{until:days?Math.max(Date.now(),plus[u2]||0)+days*864e5:0,tier:days>=365||tierOf(u2)===2?2:1}).catch(fail);
   items.push(btn("C+ 1 bulan",()=>give(30)),btn("C+ 1 tahun",()=>give(365)),btn("C+ Prem selamanya",()=>give(0)),btn("Cabut C+",()=>confirm("Cabut C+?")&&deleteDoc(pl).catch(fail)))}
  if(boss)items.push(btn(verified.has(u2)?"Cabut centang":"Beri centang biru",()=>(verified.has(u2)?deleteDoc(mark):setDoc(mark,{})).catch(fail)),btn("Blokir dari Coumun",()=>confirm("Blokir akun ini dari Coumun?")&&setDoc(doc(db,"banned",u2),{}).catch(fail)),btn("Buka banned",()=>deleteDoc(doc(db,"banned",u2)).catch(fail)));
  $("vact").replaceChildren(box,...(items.length?[more]:[]),...(menuOpen&&items.length?[el("div",{id:"vmenu"},...items)]:[]));
@@ -544,7 +557,7 @@ let chat,groups={};
 function openRoom(c){$("video").hidden=!!c.order;
  chat=c;chatSub?.();$("msgs").replaceChildren();$("gpanel").hidden=true;$("gset").hidden=!c.gid;show("chat");drawChat();
  chatSub=onSnapshot(query(collection(db,...c.path,"msgs"),orderBy("t")),s=>{
-  $("msgs").replaceChildren(...s.docs.filter(d=>c.gid||(d.data().t?.toMillis()||Date.now())>(pref("clear",{})[c.uid]||0)).map(d=>{const m=d.data(),mine=m.uid===me.uid;return el("div",{className:"b"+(mine?" me":"")},...(c.gid&&!mine?[tag(m.uid),el("br")]:[]),m.text,...(m.media&&String(m.media.data).startsWith("data:audio")?[voice(m.media)]:[]),...(mine?[del(d.ref,true,m.text)]:[]))}));
+  $("msgs").replaceChildren(...s.docs.filter(d=>c.gid||(d.data().t?.toMillis()||Date.now())>(pref("clear",{})[c.uid]||0)).map(d=>{const m=d.data(),mine=m.uid===me.uid;return el("div",{className:"b"+(mine?" me":"")},...(c.gid&&!mine?[tag(m.uid),el("br")]:[]),...(m.story?[el("div",{className:"quote"},...(String(m.story.img).startsWith("data:image")?[el("img",{src:m.story.img,alt:""})]:[]),el("div",{},el("b",{textContent:m.story.label}),el("div",{textContent:m.story.text||"Foto"})))]:[]),m.text,...(m.media&&String(m.media.data).startsWith("data:audio")?[voice(m.media)]:[]),...(mine?[del(d.ref,true,m.text)]:[]))}));
   $("msgs").scrollTop=1e9},fail);
 }
 const openChat=uid=>openRoom({uid,path:["friendships",pid(uid)]});
@@ -713,7 +726,7 @@ function bossInit(){
    const u=d.id,ref=d.ref;
    const give=days=>{if(!confirm("Uang sudah masuk? Aktifkan C+ untuk "+nm(u)+"?"))return;
     if(days&&plus[u]===0)return alert("Akun ini sudah C+ Prem");
-    setDoc(doc(db,"plus",u),{until:days?Math.max(Date.now(),plus[u]||0)+days*864e5:0}).then(()=>deleteDoc(ref)).catch(fail)};
+    setDoc(doc(db,"plus",u),{until:days?Math.max(Date.now(),plus[u]||0)+days*864e5:0,tier:days>=365||tierOf(u)===2?2:1}).then(()=>deleteDoc(ref)).catch(fail)};
    return el("div",{},head(u,el("small",{textContent:d.data().plan})),el("div",{className:"row"},button("Chat",()=>openRoom({uid:u,path:["orders",u],order:true})),...PLANS.map(p=>button(p[0],()=>give(p[1]))),button("Tolak",()=>confirm("Tolak pesanan?")&&deleteDoc(ref).catch(fail))));
   }))},fail);
 }
@@ -748,7 +761,7 @@ function showStory(n,i){
  if(x.uid===me.uid||boss)box.append(button("Hapus story",()=>confirm("Hapus story?")&&deleteDoc(x.ref).then(close).catch(fail)));
  if(x.uid!==me.uid&&fr[pid(x.uid)]?.status==="ok"){
   const reply=el("input",{placeholder:"Balas story…",maxLength:500,onfocus:()=>pause(true),onblur:()=>pause(false)});
-  const send=()=>{const t=reply.value.trim();if(!t)return;reply.value="";addDoc(collection(db,"friendships",pid(x.uid),"msgs"),{uid:me.uid,text:"Balas story: "+t,t:serverTimestamp()}).then(()=>{notify(x.uid,"membalas story","m");reply.placeholder="Terkirim"}).catch(fail)};
+  const send=async()=>{const t=reply.value.trim();if(!t)return;reply.value="";const thumb=x.img?await shrink(await(await fetch(x.img)).blob(),120).catch(()=>""):"";addDoc(collection(db,"friendships",pid(x.uid),"msgs"),{uid:me.uid,story:{img:thumb,label:"Story "+nm(x.uid),text:x.text||""},text:t,t:serverTimestamp()}).then(()=>{notify(x.uid,"membalas story","m");reply.placeholder="Terkirim"}).catch(fail)};
   reply.onkeydown=e=>{if(e.key==="Enter")send()};box.append(el("div",{className:"row"},reply,button("Kirim",send)));
  }
  document.body.append(box);video?.play().catch(()=>{video.controls=true});
@@ -790,12 +803,48 @@ async function storyEditor(files){
  }catch(x){fail(x)}
 }
 function extra(){
+ onSnapshot(collection(db,"plus"),s=>{tiers={};s.forEach(d=>tiers[d.id]=d.data().tier||1);refresh()},fail);
  drawStories();
  onSnapshot(query(collection(db,"stories"),where("aud","array-contains-any",["all",me.uid])),s=>{
   stories=s.docs.map(d=>{const x=d.data({serverTimestamps:"estimate"});return{...x,ref:d.ref,t:x.t.toMillis()}});drawStories()},fail);
  let shown=false;
  onSnapshot(collection(db,"plus"),s=>{if(shown)return;shown=true;const mine=s.docs.find(d=>d.id===me.uid)?.data().until;if(mine===undefined||(mine&&mine<Date.now()))promo()},fail);
 }
+
+// ---------- Pengaturan & bingkai ----------
+let tiers={};
+const tierOf=u=>!isPlus(u)?0:plus[u]===0?3:tiers[u]||1;
+const NAMES={emas:["#f6c945","#fff1a8"],pink:["#f472b6","#fbcfe8"],biru:["#60a5fa","#a5f3fc"],hijau:["#4ade80","#bbf7d0"],ungu:["#a78bfa","#f0abfc"]};
+for(const id of ["mava","vava"]){const w=el("span",{className:"fw"});$(id).replaceWith(w);w.append($(id))}
+$("mname").after(el("div",{id:"mcp",className:"cp",textContent:"C+",hidden:true}));$("vname").after(el("div",{id:"vcp",className:"cp",textContent:"C+",hidden:true}));
+function paint(node,uid,isName){
+ const t=tierOf(uid),u=users[uid]||{};
+ if(isName){node.classList.toggle("nc",!!t);node.classList.toggle("t3",t===3);const c=NAMES[u.ncolor]||NAMES.emas;node.style.setProperty("--c",c[0]);node.style.setProperty("--c2",c[1]);return}
+ const f=t?Math.min(+u.frame||t,t):0;for(const k of [1,2,3]){node.classList.toggle("t"+k,f===k);if(node.parentElement.classList.contains("fw"))node.parentElement.classList.toggle("t"+k,f===k)}
+}
+function decorate(){
+ if(!me)return;
+ document.querySelectorAll("img[data-a]").forEach(i=>paint(i,i.dataset.a));document.querySelectorAll("[data-n]").forEach(b=>paint(b,b.dataset.n,true));
+ paint($("mava"),me.uid);paint($("mname"),me.uid,true);paint($("cnick"),me.uid,true);$("mcp").hidden=!isPlus(me.uid);
+ if(viewing){paint($("vava"),viewing);paint($("vname"),viewing,true);$("vcp").hidden=!isPlus(viewing)}
+ document.querySelectorAll("#flist .row,#ulist .row").forEach(row=>{const extra=[...row.querySelectorAll("button")].filter(b=>/^(Berhenti|Blokir)/.test(b.textContent)&&!b.closest("details"));
+  if(extra.length){const d=el("details",{className:"dots"},el("summary",{textContent:"⋯"}),el("div",{},...extra));row.append(d)}});
+}
+let queued=false;new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;decorate()})}}).observe(document.body,{childList:true,subtree:true});
+const set=el("div",{id:"set",hidden:true}),frame=el("select"),ncolor=el("select"),lang=el("select"),info=el("p"),title=t=>{const h=el("h4",{textContent:t});h.dataset.k=t;return h};
+const deco=el("div",{},title("Bingkai"),frame,title("Warna name tag"),ncolor);
+set.append(title("Profil"),$("upava").closest(".row"),$("rename").closest(".row"),$("ebio"),$("elink").closest(".row"),deco,title("Bahasa"),lang,title("Info akun"),info,$("out"));
+const gear=el("button",{textContent:"⚙ Pengaturan"});$("grid").before(gear,set);
+lang.append(el("option",{value:"id",textContent:"Indonesia"}),el("option",{value:"en",textContent:"English"}));
+const EN={"Profil":"Profile","Bingkai":"Frame","Warna name tag":"Name tag color","Bahasa":"Language","Info akun":"Account info","⚙ Pengaturan":"⚙ Settings","Chat teman":"Friend chats","Grup":"Groups","Aktivitas":"Activity","Semua anggota":"All members","Free Room":"Free Room","Posting":"Post","Log out":"Log out","Simpan":"Save","Simpan bio":"Save bio","Kirim":"Send"};
+function translate(v){document.querySelectorAll("h3,h4,button.pri,#saven,#sbio,#out").forEach(n=>{const k=n.dataset.k||(EN[n.textContent]?n.textContent:"");if(k){n.dataset.k=k;n.textContent=v==="en"?EN[k]:k}});gear.textContent=v==="en"?"⚙ Settings":"⚙ Pengaturan";document.documentElement.lang=v}
+try{lang.value=localStorage.getItem("lang")||"id"}catch(e){}translate(lang.value);
+lang.onchange=()=>{try{localStorage.setItem("lang",lang.value)}catch(e){}translate(lang.value)};
+gear.onclick=()=>{set.hidden=!set.hidden;if(set.hidden)return;const t=tierOf(me.uid);deco.hidden=!t;
+ frame.replaceChildren(...["Emas","Emas + sayap kecil","Emas mengkilat + sayap besar"].slice(0,t).map((textContent,i)=>el("option",{value:i+1,textContent})));frame.value=Math.min(+users[me.uid]?.frame||t,t);
+ ncolor.replaceChildren(...Object.keys(NAMES).map(value=>el("option",{value,textContent:value})));ncolor.value=users[me.uid]?.ncolor||"emas";
+ info.textContent="Email: "+me.email+"\nMasuk lewat: "+(me.providerData[0]?.providerId==="password"?"email":"Google")+"\nBergabung: "+new Date(me.metadata.creationTime).toLocaleDateString("id-ID")+(t?"\nC+: "+(plus[me.uid]?"sampai "+new Date(plus[me.uid]).toLocaleDateString("id-ID"):"selamanya"):"")};
+frame.onchange=()=>save({frame:+frame.value});ncolor.onchange=()=>save({ncolor:ncolor.value});
 
 // ---------- Telpon (maks 5 orang) ----------
 let call,stream,facing="user",peers={},stops=[],ringing={},seen=new Set(),busy=false;
