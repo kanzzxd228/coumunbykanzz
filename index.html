@@ -168,6 +168,7 @@ img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.pl
 .mc .mi{flex:1;min-width:0;font-size:12px}.mc .mi b,.mc .mi span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc .mi b{font-size:14px}
 .mc .pg{height:3px;background:#fff3;border-radius:3px;margin:6px 0 4px}.mc .pg i{display:block;height:100%;width:0;background:#fff;border-radius:3px}.mc a{color:#c4b5fd}
 #thumbs{display:flex;gap:6px;overflow-x:auto}#thumbs>div{position:relative;flex:none}#thumbs img,#thumbs video{width:64px;height:64px;object-fit:cover;border-radius:10px;display:block}#thumbs button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:22px;height:22px;padding:0;background:#000c;color:#fff;font-size:11px}
+#call #share{width:56px;height:56px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center}#share::before{content:"";width:26px;height:26px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18v12H3zM8 21h8M12 14V8M9 11l3-3 3 3'/%3E%3C/svg%3E")}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -200,7 +201,7 @@ img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.pl
 <div id="crop" hidden><p>Geser foto, atur zoom</p><canvas id="ccv"></canvas><input type="range" id="zoom" min="1" max="4" step="0.01"><div class="row" style="justify-content:center"><button id="ccancel">Batal</button><button class="pri" id="cok">Pakai</button></div></div>
 <div id="call" hidden><div id="cstat"></div><div class="tiles" id="tiles"></div>
 <button id="sound" hidden>Aktifkan suara</button>
-<div class="row"><button id="answer" aria-label="Angkat" title="Angkat">Angkat</button><button id="mic" aria-label="Mute mic" title="Mute mic">Mute mic</button><button id="camoff" aria-label="Matikan kamera" title="Matikan kamera">Matikan kamera</button><button id="flip" aria-label="Putar kamera" title="Putar kamera">Putar kamera</button><button id="hang" aria-label="Tutup" title="Tutup">Tutup</button></div></div>
+<div class="row"><button id="answer" aria-label="Angkat" title="Angkat">Angkat</button><button id="mic" aria-label="Mute mic" title="Mute mic">Mute mic</button><button id="camoff" aria-label="Matikan kamera" title="Matikan kamera">Matikan kamera</button><button id="flip" aria-label="Putar kamera" title="Putar kamera">Putar kamera</button><button id="share" aria-label="Bagikan layar" title="Bagikan layar"></button><button id="hang" aria-label="Tutup" title="Tutup">Tutup</button></div></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -802,10 +803,10 @@ function panel(text,canAnswer){
 function drop(u){const p=peers[u];if(!p)return;p.pc.close();p.box.remove();delete peers[u];if(!$("tiles").querySelector(".big"))$("tiles").classList.remove("focus")}
 function peer(u,key){
  const pc=new RTCPeerConnection(ICE),t=tile(u),p=peers[u]={pc,key,q:[],box:t.box};
- stream.getTracks().forEach(x=>pc.addTrack(x,stream));
+ stream.getTracks().forEach(x=>pc.addTrack(x.kind==="video"&&screenTrack||x,stream));
  pc.ontrack=e=>{t.v.srcObject=e.streams[0];playAll()};
  pc.onicecandidate=e=>{if(e.candidate)signal(p,{c:e.candidate.toJSON()})};
- pc.onconnectionstatechange=()=>{if(pc.connectionState==="connected"){$("cstat").textContent="Tersambung";if(stream?.getVideoTracks()[0]?.enabled===false)signal(p,{cam:false})}if(pc.connectionState==="failed")$("cstat").textContent="Gagal tersambung ke "+nm(u)};
+ pc.onconnectionstatechange=()=>{if(pc.connectionState==="connected"){$("cstat").textContent="Tersambung";if(!screenTrack&&stream?.getVideoTracks()[0]?.enabled===false)signal(p,{cam:false})}if(pc.connectionState==="failed")$("cstat").textContent="Gagal tersambung ke "+nm(u)};
  return p;
 }
 const signal=(p,data)=>call&&addDoc(collection(call.ref,"signals"),{from:me.uid,key:call.key,to:p.key,...data}).catch(fail);
@@ -860,11 +861,31 @@ function listenCalls(){
  },fail);
 }
 async function end(){
- const c=call;call=null;stops.forEach(f=>f());stops=[];Object.keys(peers).forEach(drop);
+ const c=call;call=null;screenTrack?.stop();screenTrack=null;$("share").classList.remove("off");stops.forEach(f=>f());stops=[];Object.keys(peers).forEach(drop);
  stream?.getTracks().forEach(t=>t.stop());stream=null;$("tiles").replaceChildren();$("call").hidden=true;
  if(c)try{await updateDoc(c.ref,{joined:arrayRemove(me.uid)});const d=(await getDoc(c.ref)).data();if(!d.joined.length)await updateDoc(c.ref,{ring:[]})}catch(e){console.error(e)}
 }
 addEventListener("pagehide",()=>{if(call)updateDoc(call.ref,{joined:arrayRemove(me.uid)})});
+let screenTrack=null;
+async function swapVideo(track){for(const p of Object.values(peers))await p.pc.getSenders().find(x=>x.track?.kind==="video")?.replaceTrack(track)}
+async function stopShare(){
+ const t=screenTrack;if(!t)return;screenTrack=null;t.stop();$("share").classList.remove("off");
+ const cam=stream?.getVideoTracks()[0];if(!cam)return;
+ await swapVideo(cam);const me1=$("tiles").firstElementChild;me1.querySelector("video").srcObject=stream;me1.classList.toggle("nocam",!cam.enabled);
+ Object.values(peers).forEach(p=>signal(p,{cam:cam.enabled}));$("flip").disabled=$("camoff").disabled=false;
+}
+$("share").hidden=!navigator.mediaDevices?.getDisplayMedia;
+$("share").onclick=async()=>{
+ if(screenTrack)return stopShare();
+ const now=call;if(!now||!stream?.getVideoTracks().length)return;
+ try{
+  const t=(await navigator.mediaDevices.getDisplayMedia({video:true})).getVideoTracks()[0];
+  if(call!==now)return t.stop();
+  screenTrack=t;t.onended=stopShare;await swapVideo(t);
+  const me1=$("tiles").firstElementChild;me1.querySelector("video").srcObject=new MediaStream([t]);me1.classList.remove("nocam");
+  Object.values(peers).forEach(p=>signal(p,{cam:true}));$("share").classList.add("off");$("flip").disabled=$("camoff").disabled=true;
+ }catch(e){if(e.name!=="NotAllowedError")fail(e)}
+};
 function toggle(id,kind,on,off){$(id).onclick=()=>{const t=stream?.getTracks().find(t=>t.kind===kind);if(!t)return;t.enabled=!t.enabled;$(id).textContent=t.enabled?on:off;$(id).classList.toggle("off",!t.enabled)}}
 toggle("mic","audio","Mute mic","Mic mati");toggle("camoff","video","Matikan kamera","Kamera mati");
 const flipTrack=$("camoff").onclick;
