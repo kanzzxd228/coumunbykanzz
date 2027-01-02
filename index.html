@@ -729,7 +729,7 @@ $("afile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f|
  try{await addDoc(collection(db,...path,"msgs"),{uid:me.uid,text:"",media:{type:"image",data:await shrink(f,1100)},t:serverTimestamp()});notify(uid,"mengirim foto","m")}catch(x){fail(x)}};
 async function adminChat(){
  try{
-  if(!(await getDoc(doc(db,"orders",me.uid,"msgs","req"))).exists())return;
+  if(!(await getDocs(query(collection(db,"orders",me.uid,"msgs"),limit(1)))).docs.length)return;
   const admin=(await getDoc(doc(db,"shop","admin"))).data()?.uid;if(!admin||admin===me.uid||$("achat"))return;
   $("orders").after(el("button",{id:"achat",className:"nav-row",textContent:"💬 Pesan dari admin (C+)",onclick:()=>openRoom({uid:admin,path:["orders",me.uid],order:true})}));
  }catch(e){console.error(e)}
@@ -862,16 +862,15 @@ function translate(v){document.querySelectorAll("h3,h4,button.pri,#saven,#sbio,#
 try{lang.value=localStorage.getItem("lang")||"id"}catch(e){}translate(lang.value);
 lang.onchange=()=>{try{localStorage.setItem("lang",lang.value)}catch(e){}translate(lang.value)};
 function drawFrames(){
- const t=tierOf(me.uid),now=frameOf(me.uid),cards=t?[[1,"C+ sebulan"],[2,"C+ setahun"],[3,"C+ permanen"]]:[];
- if(verified.has(me.uid))cards.push([4,"Centang Biru"]);
- frame.replaceChildren(...cards.map(([k,name])=>{const img=el("img",{src:ava(me.uid),alt:"",className:"t"+k}),locked=k<4&&k>t;
+ const t=tierOf(me.uid),now=frameOf(me.uid),cards=[[1,"C+ sebulan"],[2,"C+ setahun"],[3,"C+ permanen"],[4,"Centang Biru"]];
+ frame.replaceChildren(...cards.map(([k,name])=>{const img=el("img",{src:ava(me.uid),alt:"",className:"t"+k}),locked=k<4?k>t:!verified.has(me.uid);
   return el("button",{type:"button",className:k===now?"on":"",disabled:locked,onclick:()=>save({frame:k}).then(drawFrames)},el("div",{className:"fp"},el("span",{className:"fw t"+k},img)),el("div",{textContent:(locked?"🔒 ":"")+name}))}));
 }
 function fillInfo(){
  const t=tierOf(me.uid);
  info.textContent="Email: "+me.email+"\nMasuk lewat: "+(me.providerData[0]?.providerId==="password"?"email":"Google")+"\nBergabung: "+new Date(me.metadata.creationTime).toLocaleDateString("id-ID")+(t?"\nC+: "+(plus[me.uid]?"sampai "+new Date(plus[me.uid]).toLocaleDateString("id-ID"):"selamanya"):"");
 }
-gear.onclick=()=>{const t=tierOf(me.uid);deco.hidden=!t&&!verified.has(me.uid);ncolor.hidden=ncolor.previousElementSibling.hidden=!t;if(!deco.hidden)drawFrames();
+gear.onclick=()=>{const t=tierOf(me.uid);deco.hidden=false;drawFrames();ncolor.disabled=!t;ncolor.previousElementSibling.textContent=(t?"":"🔒 ")+"Warna name tag";if(!deco.hidden)drawFrames();
  ncolor.replaceChildren(...Object.keys(NAMES).map(value=>el("option",{value,textContent:value})));ncolor.value=users[me.uid]?.ncolor||"emas";show("set")};
 ncolor.onchange=()=>save({ncolor:ncolor.value});
 
