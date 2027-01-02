@@ -572,7 +572,7 @@ $("msend").onclick=sendMsg;$("msg").onkeydown=e=>{if(e.key==="Enter")sendMsg()};
 $("back").onclick=()=>show("friends");
 
 // ---------- C+ dan Story ----------
-const PLANS=[["1 bulan",30,"Rp25.000"],["1 tahun",365,"Rp250.000"],["Prem selamanya",0,"Rp500.000"]];
+const PLANS=[["1 bulan",30,"Rp25.000"],["1 tahun",365,"Rp250.000"],["Prem selamanya",0,"Rp750.000"]];
 const button=(textContent,onclick)=>el("button",{textContent,onclick});
 const spotId=v=>(String(v).match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/([A-Za-z0-9]{22})/)||[])[1]||"";
 const spotEl=id=>el("iframe",{className:"spot",src:"https://open.spotify.com/embed/track/"+id,allow:"autoplay; encrypted-media",loading:"lazy",title:"Lagu Spotify"});
