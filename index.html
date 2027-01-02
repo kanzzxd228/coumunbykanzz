@@ -136,7 +136,6 @@ body.inchat #msgs{flex:1;height:auto;min-height:0}#gpanel{max-height:35vh;overfl
 .dots>div button{border:0;text-align:left;font-size:13px;opacity:1}
 .plus{background:linear-gradient(90deg,#fde68a,#f472b6,#a78bfa,#67e8f9,#fde68a);background-size:300%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4s linear infinite!important}
 .plus::after{-webkit-text-fill-color:#fff}@keyframes shine{to{background-position:300%}}
-img[data-a].plus,#mava.plusring,#vava.plusring,#view img.big.plusring,#me>img.plusring{padding:3px;background:conic-gradient(#fde68a,#f472b6,#a78bfa,#67e8f9,#fde68a)!important;box-shadow:0 0 14px #a78bfa99;-webkit-text-fill-color:initial;animation:glow 2s ease-in-out infinite alternate!important}
 @keyframes glow{to{box-shadow:0 0 22px #f472b6cc}}
 .bio{white-space:pre-wrap;overflow-wrap:anywhere}.biolink{display:block;color:#7dd3fc;margin-bottom:8px;overflow-wrap:anywhere}
 #stories{display:none!important}#sbar{display:flex;gap:12px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -259,7 +258,7 @@ const isPlus=u=>u in plus&&(plus[u]===0||plus[u]>Date.now());
 function showBio(x,uid){
  const u=users[uid]||{},a=$(x+"link"),ok=isPlus(uid)&&String(u.link||"").startsWith("https://");
  $(x+"bio").textContent=u.bio||"";a.textContent=ok?u.link:"";if(ok)a.href=u.link;else a.removeAttribute("href");
- $(x+"name").classList.toggle("plus",isPlus(uid));$(x+"ava").classList.toggle("plusring",isPlus(uid));
+ $(x+"name").classList.toggle("plus",isPlus(uid));
 }
 const pic=uid=>{const i=el("img",{className:"av",src:ava(uid),alt:"",referrerPolicy:"no-referrer"});i.dataset.a=uid;i.classList.toggle("plus",isPlus(uid));return i};
 const tag=uid=>{const b=el("b",{className:"grow",textContent:nm(uid)});b.dataset.n=uid;b.classList.toggle("ver",verified.has(uid));b.classList.toggle("plus",isPlus(uid));return b};
