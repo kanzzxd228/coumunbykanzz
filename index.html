@@ -181,6 +181,11 @@ img.t3{padding:3px;background:conic-gradient(#7a5200,#fff6b0,#d4a017,#fffbe0,#b8
 .cp{display:inline-block;font-weight:800;color:#ffd700;border:1px solid #ffd700;border-radius:10px;padding:0 10px;margin-bottom:6px}
 #set{text-align:left;background:#181818;border-radius:16px;padding:12px}#set select{width:100%;background:#222;color:#fff;border-radius:10px;padding:9px;font:inherit}
 .quote{display:flex;gap:8px;align-items:center;background:#0004;border-left:3px solid #25d366;border-radius:8px;padding:4px 8px;margin-bottom:4px;font-size:11px}.quote img{width:36px;height:48px;object-fit:cover;border-radius:4px}
+.ver::after{margin-left:7px;box-shadow:0 0 0 2px #fff,0 0 0 3px #1d9bf0}
+#set,#acct{padding-top:8px}#acct p{white-space:pre-line;line-height:2.2;background:#181818;border-radius:16px;padding:12px}
+.nav-row{display:flex;justify-content:space-between;width:100%;padding:14px;margin:8px 0;border-radius:14px}
+.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.frames button{padding:8px 2px;border-radius:14px;font-size:11px;min-width:0}.frames button.on{border-color:#ffd700;background:#ffd70018}.frames button:disabled{opacity:.35}
+.fp{height:62px;display:flex;align-items:center;justify-content:center;zoom:.5}.fp .fw{margin:0}.fp img{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;position:relative}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -241,7 +246,7 @@ $("new").onclick=()=>{show("home");scrollTo(0,0);$("cam").click()};
 $("out").onclick=async()=>{await signOut(auth);location.reload()};
 document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>show(b.dataset.v));
 function show(v){document.body.classList.toggle("inchat",v==="chat");if(v==="chat")scrollTo(0,0);
- for(const s of ["home","friends","chat","me","room","notif"])$(s).hidden=s!==v;
+ for(const s of ["home","friends","chat","me","room","notif","set","acct"])$(s).hidden=s!==v;
  if(v==="me")drawMe();
  document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v))}
 const pid=u=>[me.uid,u].sort().join("_");
@@ -831,27 +836,35 @@ function decorate(){
   if(extra.length){const d=el("details",{className:"dots"},el("summary",{textContent:"⋯"}),el("div",{},...extra));row.append(d)}});
 }
 let queued=false;new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;decorate()})}}).observe(document.body,{childList:true,subtree:true});
-const set=el("div",{id:"set",hidden:true}),frame=el("select"),ncolor=el("select"),lang=el("select"),info=el("p"),title=t=>{const h=el("h4",{textContent:t});h.dataset.k=t;return h};
+const set=el("section",{id:"set",hidden:true}),acct=el("section",{id:"acct",hidden:true}),frame=el("div",{className:"frames"}),ncolor=el("select"),lang=el("select"),info=el("p"),title=t=>{const h=el("h4",{textContent:t});h.dataset.k=t;return h};
 const deco=el("div",{},title("Bingkai"),frame,title("Warna name tag"),ncolor);
-set.append(title("Profil"),$("upava").closest(".row"),$("rename").closest(".row"),$("ebio"),$("elink").closest(".row"),deco,title("Bahasa"),lang,title("Info akun"),info,$("out"));
-const gear=el("button",{textContent:"⚙ Pengaturan"});$("grid").before(gear,set);
+const back=(to)=>el("button",{textContent:"‹ Kembali",onclick:()=>show(to)}),accBtn=el("button",{className:"nav-row",onclick:()=>{fillInfo();show("acct")}},el("span",{textContent:"Info akun"}),el("span",{textContent:"›"}));
+set.append(back("me"),title("Profil"),$("upava").closest(".row"),$("rename").closest(".row"),$("ebio"),$("elink").closest(".row"),deco,title("Bahasa"),lang,accBtn,$("out"));acct.append(back("set"),title("Info akun"),info);
+const gear=el("button",{textContent:"⚙ Pengaturan"});$("grid").before(gear);$("me").parentElement.append(set,acct);
 lang.append(el("option",{value:"id",textContent:"Indonesia"}),el("option",{value:"en",textContent:"English"}));
 const EN={"Profil":"Profile","Bingkai":"Frame","Warna name tag":"Name tag color","Bahasa":"Language","Info akun":"Account info","⚙ Pengaturan":"⚙ Settings","Chat teman":"Friend chats","Grup":"Groups","Aktivitas":"Activity","Semua anggota":"All members","Free Room":"Free Room","Posting":"Post","Log out":"Log out","Simpan":"Save","Simpan bio":"Save bio","Kirim":"Send"};
 function translate(v){document.querySelectorAll("h3,h4,button.pri,#saven,#sbio,#out").forEach(n=>{const k=n.dataset.k||(EN[n.textContent]?n.textContent:"");if(k){n.dataset.k=k;n.textContent=v==="en"?EN[k]:k}});gear.textContent=v==="en"?"⚙ Settings":"⚙ Pengaturan";document.documentElement.lang=v}
 try{lang.value=localStorage.getItem("lang")||"id"}catch(e){}translate(lang.value);
 lang.onchange=()=>{try{localStorage.setItem("lang",lang.value)}catch(e){}translate(lang.value)};
-gear.onclick=()=>{set.hidden=!set.hidden;if(set.hidden)return;const t=tierOf(me.uid);deco.hidden=!t;
- frame.replaceChildren(...["Emas","Emas + sayap kecil","Emas mengkilat + sayap besar"].slice(0,t).map((textContent,i)=>el("option",{value:i+1,textContent})));frame.value=Math.min(+users[me.uid]?.frame||t,t);
- ncolor.replaceChildren(...Object.keys(NAMES).map(value=>el("option",{value,textContent:value})));ncolor.value=users[me.uid]?.ncolor||"emas";
- info.textContent="Email: "+me.email+"\nMasuk lewat: "+(me.providerData[0]?.providerId==="password"?"email":"Google")+"\nBergabung: "+new Date(me.metadata.creationTime).toLocaleDateString("id-ID")+(t?"\nC+: "+(plus[me.uid]?"sampai "+new Date(plus[me.uid]).toLocaleDateString("id-ID"):"selamanya"):"")};
-frame.onchange=()=>save({frame:+frame.value});ncolor.onchange=()=>save({ncolor:ncolor.value});
+function drawFrames(){
+ const t=tierOf(me.uid),now=Math.min(+users[me.uid]?.frame||t,t);
+ frame.replaceChildren(...["C+ sebulan","C+ setahun","C+ permanen"].map((name,i)=>{const k=i+1,img=el("img",{src:ava(me.uid),alt:"",className:"t"+k});
+  return el("button",{type:"button",className:k===now?"on":"",disabled:k>t,onclick:()=>save({frame:k}).then(drawFrames)},el("div",{className:"fp"},el("span",{className:"fw t"+k},img)),el("div",{textContent:(k>t?"🔒 ":"")+name}))}));
+}
+function fillInfo(){
+ const t=tierOf(me.uid);
+ info.textContent="Email: "+me.email+"\nMasuk lewat: "+(me.providerData[0]?.providerId==="password"?"email":"Google")+"\nBergabung: "+new Date(me.metadata.creationTime).toLocaleDateString("id-ID")+(t?"\nC+: "+(plus[me.uid]?"sampai "+new Date(plus[me.uid]).toLocaleDateString("id-ID"):"selamanya"):"");
+}
+gear.onclick=()=>{deco.hidden=!tierOf(me.uid);if(!deco.hidden)drawFrames();
+ ncolor.replaceChildren(...Object.keys(NAMES).map(value=>el("option",{value,textContent:value})));ncolor.value=users[me.uid]?.ncolor||"emas";show("set")};
+ncolor.onchange=()=>save({ncolor:ncolor.value});
 
 // ---------- Telpon (maks 5 orang) ----------
 let call,stream,facing="user",peers={},stops=[],ringing={},seen=new Set(),busy=false;
 const ICE={iceServers:[{urls:["stun:stun.relay.metered.ca:80","stun:stun.l.google.com:19302"]},{urls:["turn:global.relay.metered.ca:80","turn:global.relay.metered.ca:80?transport=tcp","turn:global.relay.metered.ca:443","turns:global.relay.metered.ca:443?transport=tcp"],username:"dc796d00e0ebd711e9f12c7b",credential:"QMCtP9t4flgHOQ3v"}]};
 function tile(uid){
  const v=el("video",{autoplay:true,playsInline:true,muted:uid===me.uid});
- const box=el("div",{className:"tile"},el("img",{src:ava(uid),alt:""}),v,el("small",{textContent:uid===me.uid?"Kamu":nm(uid)}));
+ const box=el("div",{className:"tile"},el("img",{src:ava(uid),alt:""}),v,el("small",{className:verified.has(uid)?"ver":"",textContent:uid===me.uid?"Kamu":nm(uid)}));
  box.onclick=()=>{const on=!box.classList.contains("big");[...$("tiles").children].forEach(t=>t.classList.remove("big"));box.classList.toggle("big",on);$("tiles").classList.toggle("focus",on)};
  $("tiles").append(box);return{box,v};
 }
