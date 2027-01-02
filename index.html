@@ -186,6 +186,7 @@ img.t3{padding:3px;background:conic-gradient(#7a5200,#fff6b0,#d4a017,#fffbe0,#b8
 .nav-row{display:flex;justify-content:space-between;width:100%;padding:14px;margin:8px 0;border-radius:14px}
 .frames{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.frames button{padding:8px 2px;border-radius:14px;font-size:11px;min-width:0}.frames button.on{border-color:#ffd700;background:#ffd70018}.frames button:disabled{opacity:.35}
 .fp{height:62px;display:flex;align-items:center;justify-content:center;zoom:.5}.fp .fw{margin:0}.fp img{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;position:relative}
+img.vr{outline:2px solid #1d9bf0;outline-offset:2px}
 </style></head><body>
 <div id="login"><h1 class="logo">coumun</h1><small>by Kanzz</small>
 <input id="uname" placeholder="Nickname" maxlength="30" hidden><input id="email" type="email" placeholder="Email"><input id="pass" type="password" placeholder="Password (min. 6)">
@@ -825,7 +826,7 @@ $("mname").after(el("div",{id:"mcp",className:"cp",textContent:"C+",hidden:true}
 function paint(node,uid,isName){
  const t=tierOf(uid),u=users[uid]||{};
  if(isName){node.classList.toggle("nc",!!t);node.classList.toggle("t3",t===3);const c=NAMES[u.ncolor]||NAMES.emas;node.style.setProperty("--c",c[0]);node.style.setProperty("--c2",c[1]);return}
- const f=t?Math.min(+u.frame||t,t):0;for(const k of [1,2,3]){node.classList.toggle("t"+k,f===k);if(node.parentElement.classList.contains("fw"))node.parentElement.classList.toggle("t"+k,f===k)}
+ node.classList.toggle("vr",verified.has(uid));const f=t?Math.min(+u.frame||t,t):0;for(const k of [1,2,3]){node.classList.toggle("t"+k,f===k);if(node.parentElement.classList.contains("fw"))node.parentElement.classList.toggle("t"+k,f===k)}
 }
 function decorate(){
  if(!me)return;
