@@ -725,7 +725,8 @@ function drawStories(){
  live.sort((a,b)=>a.t-b.t).forEach(x=>(by[x.uid]??=[]).push(x));
  storyOrder=Object.keys(by).sort((a,b)=>(b===me.uid)-(a===me.uid)).map(u=>by[u]);
  const item=(uid,label,onclick)=>el("button",{onclick},el("img",{src:ava(uid),alt:""}),el("div",{textContent:label}));
- $("sbar").replaceChildren(item(me.uid,"+ Story",()=>$("sfile").click()),...storyOrder.map((g,n)=>item(g[0].uid,g[0].uid===me.uid?"Kamu":nm(g[0].uid),()=>showStory(n,0))));
+ $("sbar").replaceChildren(item(me.uid,"+ Story",()=>{const box=popup(el("h3",{textContent:"Story baru"}));
+  box.firstChild.append(button("Foto / Video",()=>{box.remove();$("sfile").click()}),button("Teks",()=>{box.remove();storyEditor([])}),button("Batal",()=>box.remove()))}),...storyOrder.map((g,n)=>item(g[0].uid,g[0].uid===me.uid?"Kamu":nm(g[0].uid),()=>showStory(n,0))));
 }
 function showStory(n,i){
  const group=storyOrder[n],x=group?.[i];if(!x)return;
@@ -753,11 +754,22 @@ function showStory(n,i){
  document.body.append(box);video?.play().catch(()=>{video.controls=true});
  timer=setInterval(()=>{if(!box.isConnected)return close();if(paused)return;done+=100;const p=video&&video.duration?video.currentTime/video.duration:done/length;fills[i].style.width=Math.min(100,p*100)+"%";if(p>=1||video?.ended)go(1)},100);
 }
-$("sfile").onchange=async e=>{
- const files=[...e.target.files].slice(0,15),f=files[0];e.target.value="";if(!f)return;
+const COLORS=[["#f59e0b","#ec4899","#8b5cf6"],["#0ea5e9","#6366f1","#312e81"],["#22c55e","#0f766e","#0f172a"],["#111111","#222222","#000000"]];
+function textImg(value,n){
+ const c=el("canvas",{width:540,height:960}),g=c.getContext("2d"),grad=g.createLinearGradient(0,0,540,960);
+ COLORS[n].forEach((k,i)=>grad.addColorStop(i/2,k));g.fillStyle=grad;g.fillRect(0,0,540,960);
+ g.font="800 44px 'Bricolage Grotesque',sans-serif";g.fillStyle="#fff";g.textAlign="center";g.textBaseline="middle";
+ const lines=[];for(const part of value.split("\n")){let line="";for(const ch of part){if(g.measureText(line+ch).width>470){const cut=line.lastIndexOf(" ");if(cut>0){lines.push(line.slice(0,cut));line=line.slice(cut+1)}else{lines.push(line);line=""}}line+=ch}lines.push(line)}
+ lines.slice(0,13).forEach((t,i,all)=>g.fillText(t,270,480+(i-(all.length-1)/2)*58));return c.toDataURL("image/jpeg",.8);
+}
+$("sfile").onchange=e=>{const files=[...e.target.files].slice(0,15);e.target.value="";if(files.length)storyEditor(files)};
+async function storyEditor(files){
+ const isText=!files.length;let color=0;
  try{
-  const shots=await Promise.all(files.map(visual)),shot=shots[0],song=musicPicker(true);
-  const cap=el("div",{className:"cap"}),text=el("input",{placeholder:"Tulis pesan di story…",maxLength:200,oninput:()=>cap.textContent=text.value});
+  const shots=isText?[{img:textImg("",0)}]:await Promise.all(files.map(visual)),shot=shots[0],song=musicPicker(true);
+  const cap=el("div",{className:"cap"}),view=shot.video?videoEl(shot.video):el("img",{src:shot.img,alt:""});
+  const redraw=()=>{if(isText)view.src=textImg(text.value,color);else cap.textContent=text.value};
+  const text=el(isText?"textarea":"input",{placeholder:isText?"Tulis story kamu…":"Tulis pesan di story…",maxLength:200,oninput:redraw});
   const who=el("select",{},...[["all","Semua orang"],["friends","Hanya teman"],["pick","Privat: pilih orang"]].map(([value,textContent])=>el("option",{value,textContent})));
   const list=el("div",{hidden:true},...friendIds().map(u=>el("label",{className:"row"},el("input",{type:"checkbox",value:u,style:"width:auto"}),nm(u))));
   who.onchange=()=>list.hidden=who.value!=="pick";
@@ -765,17 +777,18 @@ $("sfile").onchange=async e=>{
   const share=button("Bagikan",async()=>{
    const picked=[...list.querySelectorAll("input:checked")].map(c=>c.value);
    if(who.value==="pick"&&!picked.length)return alert("Pilih minimal satu teman");
+   if(isText){if(!text.value.trim())return alert("Tulis teksnya dulu");shots[0]={img:textImg(text.value.trim(),color)}}
    share.disabled=true;
-   try{const extra={music:await song.make(),spot:"",track:song.track(),text:text.value.trim()},all=shots.map(x=>fits({...x,...extra}));
+   try{const extra={music:await song.make(),spot:"",track:song.track(),text:isText?"":text.value.trim()},all=shots.map(x=>fits({...x,...extra}));
     const aud=who.value==="all"?["all",me.uid]:[me.uid,...(who.value==="friends"?friendIds():picked)];
     for(const data of all)await addDoc(collection(db,"stories"),{uid:me.uid,...data,aud,t:serverTimestamp()});song.clear();box.remove()}
    catch(x){share.disabled=false;fail(x)}
   });share.className="pri";
   const box=el("div",{className:"sv"},el("div",{className:"row"},button("✕",()=>{song.clear();box.remove()}),el("b",{className:"grow",textContent:files.length>1?files.length+" story baru":"Story baru"}),button("🎵 Musik",()=>panel.hidden=!panel.hidden)),
-   el("div",{className:"stage"},shot.video?videoEl(shot.video):el("img",{src:shot.img,alt:""}),cap),panel,text,who,list,share);
+   el("div",{className:"stage"},view,cap),panel,text,...(isText?[button("🎨 Ganti warna",()=>{color=(color+1)%COLORS.length;redraw()})]:[]),who,list,share);
   document.body.append(box);
  }catch(x){fail(x)}
-};
+}
 function extra(){
  drawStories();
  onSnapshot(query(collection(db,"stories"),where("aud","array-contains-any",["all",me.uid])),s=>{
